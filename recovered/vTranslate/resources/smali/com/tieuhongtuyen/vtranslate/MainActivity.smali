@@ -582,6 +582,9 @@
     .line 1
     invoke-virtual {p0, p1}, Lcom/tieuhongtuyen/vtranslate/MainActivity;->n(Landroid/os/Bundle;)V
 
+    # Cho phép chạy bản build do chủ dự án tự ký; bỏ certificate pin cũ.
+    goto/16 :skip_local_signature_check
+
     .line 2
     .line 3
     .line 4
@@ -788,6 +791,7 @@
     .line 100
     if-eqz v1, :cond_1
 
+    :skip_local_signature_check
     .line 101
     .line 102
     sget v0, Ld/o;->a:I
