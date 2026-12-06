@@ -1,13 +1,8 @@
 package com.tieuhongtuyen.vtranslate;
 
-import android.app.AlertDialog;
-import android.content.DialogInterface;
-import android.content.pm.Signature;
 import android.content.res.Resources;
 import android.os.Build;
 import android.os.Bundle;
-import android.util.Base64;
-import android.util.Log;
 import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
@@ -15,14 +10,11 @@ import androidx.lifecycle.AbstractC0347n0;
 import androidx.lifecycle.C0355r0;
 import androidx.lifecycle.C0361u0;
 import androidx.lifecycle.InterfaceC0367x0;
-import androidx.media3.common.C0374C;
 import com.tieuhongtuyen.vtranslate.MainActivity;
-import java.security.MessageDigest;
 import java.util.concurrent.CopyOnWriteArraySet;
 import kotlin.Metadata;
 import kotlin.jvm.internal.AbstractC4246c0;
 import kotlin.jvm.internal.AbstractC4265q;
-import kotlin.jvm.internal.C4241a;
 import p008a7.C0094h;
 import p022b4.C0885c;
 import p045d.AbstractActivityC2377m;
@@ -138,46 +130,46 @@ public final class MainActivity extends AbstractActivityC2377m implements Interf
     @Override // p045d.AbstractActivityC2377m, android.app.Activity
     public final void onCreate(Bundle bundle) {
         m4314n(bundle);
-                    int i10 = AbstractC2379o.f4689a;
-                    C2369f0 c2369f0 = C2369f0.f4645q;
-                    C2371g0 c2371g0 = new C2371g0(0, 0, c2369f0);
-                    C2371g0 c2371g1 = new C2371g0(AbstractC2379o.f4689a, AbstractC2379o.f4690b, c2369f0);
-                    View decorView = getWindow().getDecorView();
-                    AbstractC4265q.m6672e(decorView, "window.decorView");
-                    Resources resources = decorView.getResources();
-                    AbstractC4265q.m6672e(resources, "view.resources");
-                    boolean zBooleanValue = ((Boolean) c2369f0.invoke(resources)).booleanValue();
-                    Resources resources2 = decorView.getResources();
-                    AbstractC4265q.m6672e(resources2, "view.resources");
-                    boolean zBooleanValue2 = ((Boolean) c2369f0.invoke(resources2)).booleanValue();
-                    InterfaceC2382r c2381q = Build.VERSION.SDK_INT >= 29 ? new C2381q() : new C2380p();
-                    Window window = getWindow();
-                    AbstractC4265q.m6672e(window, "window");
-                    c2381q.mo4381a(c2371g0, c2371g1, window, decorView, zBooleanValue, zBooleanValue2);
-                    C8423a c8423a = new C8423a(-1952081749, new C3564c(this, 7), true);
-                    ViewGroup.LayoutParams layoutParams = AbstractC2503g.f5082a;
-                    View childAt = ((ViewGroup) getWindow().getDecorView().findViewById(android.R.id.content)).getChildAt(0);
-                    C8439c1 c8439c1 = childAt instanceof C8439c1 ? (C8439c1) childAt : null;
-                    if (c8439c1 != null) {
-                        c8439c1.setParentCompositionContext(null);
-                        c8439c1.setContent(c8423a);
-                        return;
-                    }
-                    C8439c1 c8439c2 = new C8439c1(this);
-                    c8439c2.setParentCompositionContext(null);
-                    c8439c2.setContent(c8423a);
-                    View decorView2 = getWindow().getDecorView();
-                    if (AbstractC0347n0.m996f(decorView2) == null) {
-                        AbstractC0347n0.m999i(decorView2, this);
-                    }
-                    if (AbstractC0347n0.m997g(decorView2) == null) {
-                        AbstractC0347n0.m1000j(decorView2, this);
-                    }
-                    if (AbstractC5848v6.m8094l(decorView2) == null) {
-                        AbstractC5848v6.m8096n(decorView2, this);
-                    }
-                    setContentView(c8439c2, AbstractC2503g.f5082a);
-                    return;
+            int i10 = AbstractC2379o.f4689a;
+            C2369f0 c2369f0 = C2369f0.f4645q;
+            C2371g0 c2371g0 = new C2371g0(0, 0, c2369f0);
+            C2371g0 c2371g1 = new C2371g0(AbstractC2379o.f4689a, AbstractC2379o.f4690b, c2369f0);
+            View decorView = getWindow().getDecorView();
+            AbstractC4265q.m6672e(decorView, "window.decorView");
+            Resources resources = decorView.getResources();
+            AbstractC4265q.m6672e(resources, "view.resources");
+            boolean zBooleanValue = ((Boolean) c2369f0.invoke(resources)).booleanValue();
+            Resources resources2 = decorView.getResources();
+            AbstractC4265q.m6672e(resources2, "view.resources");
+            boolean zBooleanValue2 = ((Boolean) c2369f0.invoke(resources2)).booleanValue();
+            InterfaceC2382r c2381q = Build.VERSION.SDK_INT >= 29 ? new C2381q() : new C2380p();
+            Window window = getWindow();
+            AbstractC4265q.m6672e(window, "window");
+            c2381q.mo4381a(c2371g0, c2371g1, window, decorView, zBooleanValue, zBooleanValue2);
+            C8423a c8423a = new C8423a(-1952081749, new C3564c(this, 7), true);
+            ViewGroup.LayoutParams layoutParams = AbstractC2503g.f5082a;
+            View childAt = ((ViewGroup) getWindow().getDecorView().findViewById(android.R.id.content)).getChildAt(0);
+            C8439c1 c8439c1 = childAt instanceof C8439c1 ? (C8439c1) childAt : null;
+            if (c8439c1 != null) {
+                c8439c1.setParentCompositionContext(null);
+                c8439c1.setContent(c8423a);
+                return;
+            }
+            C8439c1 c8439c2 = new C8439c1(this);
+            c8439c2.setParentCompositionContext(null);
+            c8439c2.setContent(c8423a);
+            View decorView2 = getWindow().getDecorView();
+            if (AbstractC0347n0.m996f(decorView2) == null) {
+                AbstractC0347n0.m999i(decorView2, this);
+            }
+            if (AbstractC0347n0.m997g(decorView2) == null) {
+                AbstractC0347n0.m1000j(decorView2, this);
+            }
+            if (AbstractC5848v6.m8094l(decorView2) == null) {
+                AbstractC5848v6.m8096n(decorView2, this);
+            }
+            setContentView(c8439c2, AbstractC2503g.f5082a);
+            return;
     }
 
     @Override // android.app.Activity
