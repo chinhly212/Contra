@@ -106,9 +106,16 @@ jobs:
             --ks-key-alias contra \
             --ks-pass "pass:$KEY_BACKUP_PASSWORD" \
             --key-pass "pass:$KEY_BACKUP_PASSWORD" \
+            --v1-signing-enabled true \
+            --v2-signing-enabled true \
+            --v3-signing-enabled true \
             --out "$RUNNER_TEMP/ConTra-release.apk" \
             "$RUNNER_TEMP/ConTra-aligned.apk"
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$RUNNER_TEMP/ConTra-release.apk"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$RUNNER_TEMP/ConTra-release.apk" | tee "$RUNNER_TEMP/signature-report.txt"
+          grep -q "Verified using v1 scheme (JAR signing): true" "$RUNNER_TEMP/signature-report.txt"
+          grep -q "Verified using v2 scheme (APK Signature Scheme v2): true" "$RUNNER_TEMP/signature-report.txt"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$RUNNER_TEMP/ConTra-release.apk" | head -n 1
+          unzip -l "$RUNNER_TEMP/ConTra-release.apk" | grep -E 'classes([0-9]+)?\\.dex' | head
 
       - name: Prepare APK artifact
         run: |
