@@ -9,6 +9,16 @@
 - Android Gradle Plugin recorded in APK metadata: `8.13.2`
 - Embedded build revision: `327d5eb1220f8de8102e647096df2e7ea5df9475`
 
+## Application identity recovered from DEX strings
+
+- App package namespace observed in DEX descriptors: `com.tieuhongtuyen.vtranslate`
+- Main activity descriptor: `com.tieuhongtuyen.vtranslate.MainActivity`
+- Application class descriptor: `com.tieuhongtuyen.vtranslate.vTranslateApp`
+- Other app-owned class families include `core.ocr`, `core.subtitle`, `core.tts.vieneu`, `core.tts.vieneu.clone`, `data.db`, `data.network`, and `overlay`.
+- Confirmed app-owned class examples: `PaddleOcrEngine`, `MlKitOcrEngineImpl`, `SubtitleForegroundService`, `VieNeuModelManager`, `VieNeuPhonemizer`, `VieNeuTokenizer`, `VieNeuTtsEngine`, `VieNeuVoiceCloner`, `AppDatabase`, `GeminiWebClient`, `BubbleService`, and `CapturePermissionActivity`.
+- The DEX contains the model URL `https://huggingface.co/datasets/hongtuyen/vTranslate/resolve/main/kokoro.onnx`.
+- APK build metadata contains revision `327d5eb1220f8de8102e647096df2e7ea5df9475`; the source repository corresponding to this revision has not yet been identified.
+
 ## Verified archive structure
 
 - `res/`: 755 entries
