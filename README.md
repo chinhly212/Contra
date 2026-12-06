@@ -17,20 +17,39 @@ An APK contains compiled bytecode, not the original source tree. Decompilation c
 
 See [recovery/APK_INVENTORY.md](recovery/APK_INVENTORY.md) for the verified APK inventory.
 
-## Run recovery on Android (Termux)
+## Run recovery in two separate stages (Termux)
 
-1. Put `vTranslate_sign.apk` in the phone's Download folder.
-2. In Termux, run:
+Put `vTranslate_sign.apk` in Download. Install the tools and clone the repository:
 
 ```bash
-pkg install openjdk-17 curl unzip coreutils git
+pkg update
+pkg install openjdk-21 curl unzip coreutils git -y
 termux-setup-storage
 git clone https://github.com/chinhly212/Contra.git
 cd Contra
-bash recovery/termux-recover.sh "/sdcard/Download/vTranslate_sign.apk"
 ```
 
-The script downloads JADX 1.5.7 (~75 MB) and APKTool 3.0.3 (~15 MB), verifies their SHA-256 hashes, decompiles the DEX bytecode, decodes the manifest/resources/assets, and writes the results under `recovered/vTranslate/`. It then creates a Git commit and pushes the recovered files to the current Contra branch.
+**Stage 1 — decompile DEX to reconstructed Java (JADX):**
+
+```bash
+bash recovery/recover-part1-jadx.sh "$HOME/storage/downloads/vTranslate_sign.apk"
+```
+
+**Stage 2 — decode manifest, resources, assets and smali (APKTool):**
+
+```bash
+bash recovery/recover-part2-apktool.sh "$HOME/storage/downloads/vTranslate_sign.apk"
+```
+
+Run Stage 2 only after Stage 1 completes. The tools are downloaded once and kept in `.recovery-tools/`. Each stage has a completion marker and does not intentionally erase existing partial output. JADX is limited to two worker threads and a 768 MB Java heap to reduce peak resource use. If Android kills Termux during an active stage, that stage may need to be rerun; completed stages are skipped.
+
+After both stages complete, publish the recovered output to GitHub:
+
+```bash
+git add recovered/vTranslate
+git commit -m "Add recovered vTranslate APK sources and resources"
+git push origin main
+```
 
 Keep sufficient free storage for the 180 MB APK, tools, and extracted output. The APK itself is not committed to Git. If the push fails, the script leaves the recovery commit locally and prints the command to retry.
 
