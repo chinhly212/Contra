@@ -99,7 +99,7 @@ jobs:
       - name: Sign APK
         if: steps.signing.outputs.ready == 'true'
         env:
-          KEY_BACKUP_PASSWORD: \${{ secrets.KEY_BACKUP_PASSWORD }}
+          KEY_BACKUP_PASSWORD: ${{ secrets.KEY_BACKUP_PASSWORD }}
         run: |
           set -euo pipefail
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" sign \
@@ -122,28 +122,6 @@ jobs:
           grep -q "^package: name='com.tieuhongtuyen.vtranslate'" "$RUNNER_TEMP/badging.txt"
           unzip -Z1 "$RUNNER_TEMP/ConTra-release.apk" > "$RUNNER_TEMP/apk-files.txt"
           grep -E '^classes([0-9]+)?\.dex$' "$RUNNER_TEMP/apk-files.txt" | tee "$RUNNER_TEMP/dex-list.txt"
-          test -s "$RUNNER_TEMP/dex-list.txt"
-          test "$(stat -c %s "$RUNNER_TEMP/ConTra-release.apk")" -gt 1000000
-
-      - name: Prepare APK artifact
-        run: |
-          mkdir -p "$RUNNER_TEMP/ConTra-output"
-          if [ -f "$RUNNER_TEMP/ConTra-release.apk" ]; then
-            cp "$RUNNER_TEMP/ConTra-release.apk" "$RUNNER_TEMP/ConTra-output/ConTra-release.apk"
-            echo "Signed APK - persistent ConTra key" > "$RUNNER_TEMP/ConTra-output/BUILD-STATUS.txt"
-          else
-            cp "$RUNNER_TEMP/ConTra-aligned.apk" "$RUNNER_TEMP/ConTra-output/ConTra-unsigned.apk"
-            echo "Unsigned APK: add KEY_BACKUP_PASSWORD secret and run workflow again" > "$RUNNER_TEMP/ConTra-output/BUILD-STATUS.txt"
-          fi
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: ConTra-release-apk
-          path: ${{ runner.temp }}/ConTra-output/
-          if-no-files-found: error
-          retention-days: 14
- | tee "$RUNNER_TEMP/dex-list.txt"
           test -s "$RUNNER_TEMP/dex-list.txt"
           test "$(stat -c %s "$RUNNER_TEMP/ConTra-release.apk")" -gt 1000000
 
