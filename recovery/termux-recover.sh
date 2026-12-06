@@ -37,7 +37,7 @@ if ! git -C "$ROOT" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
   exit 3
 fi
 
-mkdir -p "$TOOLS" "$OUT"
+mkdir -p "$TOOLS" "$OUT" "$OUT/.stages"
 
 verify_file() {
   local file="$1" expected="$2" label="$3" actual
@@ -81,13 +81,23 @@ if [[ ! -f "$JADX_BIN" ]]; then
 fi
 chmod +x "$JADX_BIN"
 
-echo "[1/4] Decompiling APK bytecode..."
-rm -rf "$OUT/java"
-"$JADX_BIN" --show-bad-code --deobf -d "$OUT/java" "$APK"
+if [[ ! -f "$OUT/.stages/jadx.done" ]]; then
+  echo "[1/4] Decompiling APK bytecode (existing partial output will be kept)..."
+  mkdir -p "$OUT/java"
+  "$JADX_BIN" --show-bad-code --deobf -d "$OUT/java" "$APK"
+  touch "$OUT/.stages/jadx.done"
+else
+  echo "[1/4] JADX already completed; skipping."
+fi
 
-echo "[2/4] Decoding manifest, resources, and assets..."
-rm -rf "$OUT/resources"
-java -jar "$APKTOOL_JAR" d -f "$APK" -o "$OUT/resources"
+if [[ ! -f "$OUT/.stages/apktool.done" ]]; then
+  echo "[2/4] Decoding manifest, resources, and assets (existing partial output will be kept)..."
+  mkdir -p "$OUT/resources"
+  java -jar "$APKTOOL_JAR" d -f "$APK" -o "$OUT/resources"
+  touch "$OUT/.stages/apktool.done"
+else
+  echo "[2/4] APKTool already completed; skipping."
+fi
 
 echo "[3/4] Recording APK identity and output inventory..."
 {
