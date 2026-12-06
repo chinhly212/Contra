@@ -66,8 +66,7 @@ jobs:
         env:
           KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
         run: |
-          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/contr a-release.jks"
-          mv "$RUNNER_TEMP/contr a-release.jks" "$RUNNER_TEMP/contra-release.jks"
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/contra-release.jks"
 
       - name: Sign APK
         env:
