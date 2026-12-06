@@ -138,15 +138,6 @@ public final class MainActivity extends AbstractActivityC2377m implements Interf
     @Override // p045d.AbstractActivityC2377m, android.app.Activity
     public final void onCreate(Bundle bundle) {
         m4314n(bundle);
-        try {
-            String packageName = getPackageName();
-            C4241a c4241aM6677j = AbstractC4265q.m6677j(Build.VERSION.SDK_INT >= 28 ? getPackageManager().getPackageInfo(packageName, C0374C.BUFFER_FLAG_FIRST_SAMPLE).signingInfo.getSigningCertificateHistory() : getPackageManager().getPackageInfo(packageName, 64).signatures);
-            while (c4241aM6677j.hasNext()) {
-                byte[] byteArray = ((Signature) c4241aM6677j.next()).toByteArray();
-                AbstractC4265q.m6672e(byteArray, "toByteArray(...)");
-                String strEncodeToString = Base64.encodeToString(MessageDigest.getInstance("SHA-256").digest(byteArray), 2);
-                AbstractC4265q.m6672e(strEncodeToString, "encodeToString(...)");
-                if (strEncodeToString.equals("vrb5ZrwQ5d8pGl5fVmRMoIit4n6PV3Z6IYO7unJwzpQ=")) {
                     int i10 = AbstractC2379o.f4689a;
                     C2369f0 c2369f0 = C2369f0.f4645q;
                     C2371g0 c2371g0 = new C2371g0(0, 0, c2369f0);
@@ -187,20 +178,6 @@ public final class MainActivity extends AbstractActivityC2377m implements Interf
                     }
                     setContentView(c8439c2, AbstractC2503g.f5082a);
                     return;
-                }
-            }
-        } catch (Exception e10) {
-            Log.e("IntegrityChecker", "Integrity check failed", e10);
-        }
-        new AlertDialog.Builder(this).setTitle("Cảnh báo bảo mật").setMessage("Phiên bản ứng dụng không hợp lệ hoặc đã bị thay đổi trái phép. Vui lòng tải phiên bản chính thức để sử dụng.").setCancelable(false).setPositiveButton("Thoát", new DialogInterface.OnClickListener() { // from class: w8.i
-            @Override // android.content.DialogInterface.OnClickListener
-            public final void onClick(DialogInterface dialogInterface, int i11) {
-                int i12 = MainActivity.f4565M;
-                this.f25270p.finish();
-                System.exit(0);
-                throw new RuntimeException("System.exit returned normally, while it was supposed to halt JVM.");
-            }
-        }).show();
     }
 
     @Override // android.app.Activity
