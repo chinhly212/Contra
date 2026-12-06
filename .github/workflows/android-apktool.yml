@@ -1,4 +1,5 @@
 name: Build ConTra APK
+# Re-run signing bootstrap after repository secret setup
 
 on:
   workflow_dispatch:
