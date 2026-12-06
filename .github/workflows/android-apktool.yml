@@ -99,8 +99,9 @@ jobs:
       - name: Sign APK
         if: steps.signing.outputs.ready == 'true'
         env:
-          KEY_BACKUP_PASSWORD: ${{ secrets.KEY_BACKUP_PASSWORD }}
+          KEY_BACKUP_PASSWORD: \${{ secrets.KEY_BACKUP_PASSWORD }}
         run: |
+          set -euo pipefail
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" sign \
             --ks "$RUNNER_TEMP/contra-release.jks" \
             --ks-key-alias contra \
@@ -110,12 +111,20 @@ jobs:
             --v3-signing-enabled true \
             --out "$RUNNER_TEMP/ConTra-release.apk" \
             "$RUNNER_TEMP/ConTra-aligned.apk"
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose "$RUNNER_TEMP/ConTra-release.apk" | tee "$RUNNER_TEMP/signature-report.txt"
+
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose \
+            "$RUNNER_TEMP/ConTra-release.apk" | tee "$RUNNER_TEMP/signature-report.txt"
           grep -q "Verified using v2 scheme (APK Signature Scheme v2): true" "$RUNNER_TEMP/signature-report.txt"
           grep -q "Verified using v3 scheme (APK Signature Scheme v3): true" "$RUNNER_TEMP/signature-report.txt"
+
           "$ANDROID_HOME/build-tools/35.0.0/zipalign" -c -v 4 "$RUNNER_TEMP/ConTra-release.apk"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$RUNNER_TEMP/ConTra-release.apk" | grep -m 1 "^package: name='com.tieuhongtuyen.vtranslate'"
-          unzip -Z1 "$RUNNER_TEMP/ConTra-release.apk" | grep -E '^classes([0-9]+)?\\.dex
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$RUNNER_TEMP/ConTra-release.apk" > "$RUNNER_TEMP/badging.txt"
+          grep -q "^package: name='com.tieuhongtuyen.vtranslate'" "$RUNNER_TEMP/badging.txt"
+          unzip -Z1 "$RUNNER_TEMP/ConTra-release.apk" > "$RUNNER_TEMP/apk-files.txt"
+          grep -E '^classes([0-9]+)?\.dex$' "$RUNNER_TEMP/apk-files.txt" | tee "$RUNNER_TEMP/dex-list.txt"
+          test -s "$RUNNER_TEMP/dex-list.txt"
+          test "$(stat -c %s "$RUNNER_TEMP/ConTra-release.apk")" -gt 1000000
+
       - name: Prepare APK artifact
         run: |
           mkdir -p "$RUNNER_TEMP/ConTra-output"
