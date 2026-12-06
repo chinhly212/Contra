@@ -26,11 +26,15 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Set up Android SDK build tools
-        uses: android-actions/setup-android@v3
-
       - name: Install Android build tools
-        run: sdkmanager "build-tools;35.0.0"
+        run: |
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort -V | tail -n 1)"
+          if [ -z "$SDKMANAGER" ]; then
+            echo "::error::Android sdkmanager was not found"
+            exit 1
+          fi
+          yes | "$SDKMANAGER" --licenses >/dev/null
+          "$SDKMANAGER" --install "build-tools;35.0.0"
 
       - name: Install APKTool 3.0.3
         run: |
