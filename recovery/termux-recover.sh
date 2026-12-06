@@ -1,11 +1,11 @@
 #!/data/data/com.termux/files/usr/bin/bash
 set -Eeuo pipefail
 
-# Reconstruct readable Java + decoded Android resources from the supplied APK.
-# Run from a clone of chinhly212/Contra:
-#   pkg install openjdk-17 curl unzip coreutils
-#   termux-setup-storage
-#   bash recovery/termux-recover.sh "/sdcard/Download/vTranslate_sign.apk"
+# Decode the supplied APK and place recovered output inside this Contra clone.
+# Run: pkg install openjdk-17 curl unzip coreutils git
+# Then: termux-setup-storage
+# Then: bash recovery/termux-recover.sh "/sdcard/Download/vTranslate_sign.apk"
+# The APK itself is not copied into Git.
 
 ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 APK="${1:-}"
@@ -15,6 +15,8 @@ JADX_VERSION="1.5.7"
 APKTOOL_VERSION="3.0.3"
 JADX_ZIP="$TOOLS/jadx-$JADX_VERSION.zip"
 APKTOOL_JAR="$TOOLS/apktool_$APKTOOL_VERSION.jar"
+JADX_SHA256="1755e4242ade71a077438723689f404079592ec7764a3a0572f98fef94ebcbf3"
+APKTOOL_SHA256="dbf930b076c6b9be08d57c449cacefc3bdd6b71ebd59b3066fc0e1f5b14f9423"
 
 if [[ -z "$APK" || ! -f "$APK" ]]; then
   echo "Usage: bash recovery/termux-recover.sh /path/to/vTranslate_sign.apk"
@@ -22,63 +24,124 @@ if [[ -z "$APK" || ! -f "$APK" ]]; then
   exit 2
 fi
 
-for cmd in java curl unzip find sha256sum; do
+for cmd in java curl unzip find sha256sum awk date git; do
   command -v "$cmd" >/dev/null 2>&1 || {
     echo "Missing command: $cmd"
-    echo "Install requirements: pkg install openjdk-17 curl unzip coreutils"
+    echo "Install requirements: pkg install openjdk-17 curl unzip coreutils git"
     exit 3
   }
 done
 
+if ! git -C "$ROOT" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
+  echo "Contra repository clone not found at: $ROOT"
+  exit 3
+fi
+
 mkdir -p "$TOOLS" "$OUT"
+
+verify_file() {
+  local file="$1" expected="$2" label="$3" actual
+  actual="$(sha256sum "$file" | awk '{print $1}')"
+  if [[ "$actual" != "$expected" ]]; then
+    echo "ERROR: $label checksum mismatch."
+    echo "Expected: $expected"
+    echo "Actual:   $actual"
+    rm -f "$file"
+    exit 5
+  fi
+  echo "Verified $label SHA-256."
+}
 
 if [[ ! -s "$JADX_ZIP" ]]; then
   echo "Downloading JADX $JADX_VERSION (about 75 MB; kept for future runs)..."
-  curl -fL --retry 3 --continue-at - \
+  curl -fL --retry 3 --retry-delay 2 --continue-at - \
     "https://github.com/skylot/jadx/releases/download/v$JADX_VERSION/jadx-$JADX_VERSION.zip" \
     -o "$JADX_ZIP"
 fi
+verify_file "$JADX_ZIP" "$JADX_SHA256" "JADX"
 
 if [[ ! -s "$APKTOOL_JAR" ]]; then
   echo "Downloading APKTool $APKTOOL_VERSION (about 15 MB; kept for future runs)..."
-  curl -fL --retry 3 --continue-at - \
+  curl -fL --retry 3 --retry-delay 2 --continue-at - \
     "https://github.com/iBotPeaches/Apktool/releases/download/v$APKTOOL_VERSION/apktool_$APKTOOL_VERSION.jar" \
     -o "$APKTOOL_JAR"
 fi
+verify_file "$APKTOOL_JAR" "$APKTOOL_SHA256" "APKTool"
 
 JADX_HOME="$TOOLS/jadx"
-if [[ ! -d "$JADX_HOME" ]]; then
+if [[ ! -x "$JADX_HOME/bin/jadx" ]]; then
+  rm -rf "$JADX_HOME"
   mkdir -p "$JADX_HOME"
   unzip -oq "$JADX_ZIP" -d "$JADX_HOME"
 fi
-JADX_BIN="$(find "$JADX_HOME" -type f -path '*/bin/jadx' -print -quit)"
-if [[ -z "$JADX_BIN" ]]; then
-  echo "Could not locate JADX launcher after extracting $JADX_ZIP"
-  echo "Extracted files are retained in $JADX_HOME"
+JADX_BIN="$JADX_HOME/bin/jadx"
+if [[ ! -f "$JADX_BIN" ]]; then
+  echo "Could not locate JADX launcher at $JADX_BIN"
   exit 4
 fi
-chmod +x "$JADX_BIN" || true
+chmod +x "$JADX_BIN"
 
-echo "[1/3] Decompiling APK bytecode (this can take several minutes)..."
+echo "[1/4] Decompiling APK bytecode..."
+rm -rf "$OUT/java"
 "$JADX_BIN" --show-bad-code --deobf -d "$OUT/java" "$APK"
 
-echo "[2/3] Decoding manifest and Android resources..."
+echo "[2/4] Decoding manifest, resources, and assets..."
+rm -rf "$OUT/resources"
 java -jar "$APKTOOL_JAR" d -f "$APK" -o "$OUT/resources"
 
-echo "[3/3] Recording input identity..."
+echo "[3/4] Recording APK identity and output inventory..."
 {
-  printf 'APK: %s\n' "$APK"
-  printf 'SHA256: '
+  printf 'APK filename: %s\n' "$(basename "$APK")"
+  printf 'APK SHA256: '
   sha256sum "$APK" | awk '{print $1}'
   printf 'Recovered at: '
   date -Iseconds
+  printf '\nJADX version: %s\nAPKTool version: %s\n' "$JADX_VERSION" "$APKTOOL_VERSION"
+  printf '\nRecovered Java files: '
+  find "$OUT/java" -type f -name '*.java' | wc -l
+  printf 'Decoded resource/assets files: '
+  find "$OUT/resources" -type f | wc -l
 } > "$OUT/recovery-input.txt"
 
-echo
-echo "Decompilation output:"
-echo "  $OUT/java"
-echo "  $OUT/resources"
-echo
-echo "IMPORTANT: JADX output is reconstructed Java, not the original Kotlin source."
-echo "This step does not yet create a buildable Android Studio/Gradle project."
-echo "Keep the original APK and inspect compiler/decompiler warnings before rebuilding."
+cat > "$OUT/RECOVERY_STATUS.md" <<'STATUS'
+# APK recovery output
+
+This directory contains JADX reconstructed Java output and APKTool decoded
+Android resources/assets from the supplied APK.
+
+- java/: decompiled Java reconstruction from DEX bytecode.
+- resources/: decoded manifest, resources, assets, and smali output.
+- recovery-input.txt: source APK hash and output counts.
+
+Important: the APK does not contain the original Kotlin/Java source tree.
+Names, comments, and some source-level structure may be lost or reconstructed.
+This output is not automatically a complete, buildable Gradle project.
+Review JADX warnings and verify native libraries/model assets before attempting
+a rebuild.
+STATUS
+
+echo "[4/4] Committing recovered output to Contra..."
+git -C "$ROOT" add recovered/vTranslate
+if git -C "$ROOT" diff --cached --quiet; then
+  echo "No new recovered files to commit."
+else
+  git -C "$ROOT" -c user.name="Contra APK Recovery" \
+    -c user.email="actions@users.noreply.github.com" \
+    commit -m "Recover vTranslate APK source and resources"
+fi
+
+BRANCH="$(git -C "$ROOT" branch --show-current)"
+if [[ -z "$BRANCH" ]]; then
+  echo "Detached HEAD: recovery is committed locally, but cannot push automatically."
+  exit 6
+fi
+if git -C "$ROOT" push origin "$BRANCH"; then
+  echo "SUCCESS: recovered output committed and pushed to Contra/$BRANCH."
+else
+  echo "Recovery finished and committed locally, but push failed."
+  echo "Check GitHub authentication/network, then run: git -C \"$ROOT\" push origin \"$BRANCH\""
+  exit 7
+fi
+
+echo "Recovered output: $OUT"
+echo "Review the decompiler logs for any classes that could not be reconstructed."
