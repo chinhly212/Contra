@@ -15103,6 +15103,9 @@
     .line 17
     check-cast v5, Ld9/k;
 
+    # Re-check Supabase after Firebase license event
+    invoke-static {v5}, Ld9/p;->a(Ld9/k;)V
+
     .line 18
     .line 19
     iget-wide v3, v5, Ld9/k;->x:J

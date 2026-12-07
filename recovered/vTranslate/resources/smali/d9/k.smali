@@ -3135,6 +3135,9 @@
     .line 361
     invoke-virtual {v1, v2}, Lcom/google/firebase/database/Query;->addValueEventListener(Lcom/google/firebase/database/ValueEventListener;)Lcom/google/firebase/database/ValueEventListener;
 
+    # Supabase permanent PRO lookup (read-only)
+    invoke-static {v0}, Ld9/p;->a(Ld9/k;)V
+
     .line 362
     .line 363
     .line 364
