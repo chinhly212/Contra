@@ -203,7 +203,7 @@
 
     .line 52
     .line 53
-    const/16 v1, 0x24
+    const/16 v1, 0x21
 
     .line 54
     .line 55
@@ -702,18 +702,15 @@
         0x5ct
         -0x5ct
         -0x4at
-        0x36t
-        -0x2bt
-        0x53t
-        -0xat
-        0xat
-        0x57t
-        -0x1ct
-        -0x30t
-        0xet
-        -0xft
-        0x67t
-        -0x72t
+        0x2et
+        -0x35t
+        0x5ct
+        -0x79t
+        0xft
+        0x4ct
+        -0x10t
+        -0x69t
+        0x19t
     .end array-data
 
     .line 262
