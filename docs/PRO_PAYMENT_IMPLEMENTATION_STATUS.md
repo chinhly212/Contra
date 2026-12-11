@@ -46,9 +46,15 @@
 - Security Advisor còn báo 5 bảng RLS chưa có policy (feature grants, giftcode redemptions, giftcodes, payment orders, promo redemptions); hiện chưa mở quyền client cho các bảng này.
 - Chưa tích hợp UI Compose, chưa cấu hình tài khoản nhận tiền, chưa kết nối SePay, chưa có APK mới.
 
-## Bổ sung backend đã thực hiện ngày 2026-12-11\n- Đã tạo RPC `public.settle_contra_payment_order(uuid, text, bigint)` để xử lý cộng hạn và đánh dấu đơn đã thanh toán trong cùng transaction PostgreSQL.\n- RPC khóa dòng order (`FOR UPDATE`), chỉ nhận order pending chưa hết hạn, đối chiếu số tiền cố định theo 7/30/90 ngày, và dùng `provider_transaction_id` để chống xử lý webhook lặp.\n- Khi entitlement đang PRO có hạn, cộng nối từ hạn hiện tại; nếu `pro_forever = true` thì giữ nguyên quyền vĩnh viễn.\n- Đã kiểm tra quyền thực thi: `anon=false`, `authenticated=false`, `service_role=true`. RPC này chỉ là tầng settlement nội bộ; chưa có webhook SePay xác thực nên chưa thể tự xác nhận giao dịch thật.\n\n## Việc tiếp theo
-1. Xác định cơ chế xác minh chủ tài khoản ConTra (mã thành viên/Firebase RTDB) để Edge Functions không tin account_id do app tự gửi; sau đó triển khai create-order, payment-status, redeem-giftcode, sepay-webhook.
-2. Thêm cấu hình ngân hàng vào Supabase secrets/config, không hardcode trong APK.
-3. Khôi phục cấu trúc Android Gradle và tích hợp màn hình chọn gói/thanh toán vào giao diện Compose hiện có (không tự viết Java BottomSheet tách rời vì app gốc dùng Compose).
+## Bổ sung backend đã thực hiện ngày 2026-12-11
+- Đã khóa `get_contra_effective_features(text)`: anon/authenticated không còn EXECUTE; chỉ service_role được gọi. App phục hồi hiện vẫn đọc license từ Firebase RTDB theo mã thành viên lưu cục bộ.
+- Đã tạo `apply_contra_paid_order(uuid,text,bigint,text)`: khóa dòng order, kiểm tra pending/chưa hết hạn, số tiền đúng theo gói 7/30/90 ngày, nội dung chuyển khoản trùng khớp và mã giao dịch duy nhất; cộng nối hạn, giữ nguyên PRO vĩnh viễn.
+- Đã tạo `redeem_contra_giftcode(text,text)`: khóa dòng giftcode, kiểm tra mã hợp lệ/hạn dùng/số lượt/đổi trùng, ghi lịch sử đổi và cộng ngày trong cùng transaction.
+- Hai RPC mới chỉ cho service_role thực thi; anon/authenticated bị chặn. Đây là lớp xử lý DB, chưa phải Edge Function và chưa tự xác minh danh tính người dùng hoặc webhook SePay.
+
+## Việc tiếp theo
+1. Xác định cơ chế xác minh chủ mã thành viên ConTra. App hiện đọc mã từ kho lưu cục bộ và tra Firebase RTDB; chưa thấy phiên Supabase Auth. Sau đó mới triển khai create-order, payment-status, redeem-giftcode và sepay-webhook an toàn.
+2. Thêm cấu hình ngân hàng vào Supabase secrets/config sau khi xác nhận chính xác ngân hàng và thông tin nhận tiền.
+3. Khôi phục cấu trúc Android Gradle và tích hợp màn hình chọn gói/thanh toán vào giao diện Compose hiện có.
 4. Tích hợp một bộ entitlement checker duy nhất cho toàn bộ feature keys PRO.
-5. Kiểm thử đơn hết hạn, webhook trùng, sai số tiền, sai nội dung, gia hạn, giftcode trùng và PRO vĩnh viễn trước khi phát hành.
+5. Kiểm thử đơn hết hạn, webhook trùng, sai số tiền/nội dung, gia hạn, giftcode trùng và PRO vĩnh viễn trước phát hành.
