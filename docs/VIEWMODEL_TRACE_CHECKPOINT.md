@@ -66,3 +66,15 @@ Additional Smali inspection confirms the following:
 These checks establish integrity of a locally cached timestamp and consistency with Firebase/server time, but they do **not yet establish that the current person controls or owns the legacy member account**. The listener's record parsing and any device-binding/activation checks must be understood before using legacy state to issue a Supabase account claim. A member code, a locally cached HMAC, or a non-null activation flag alone must not be treated as sufficient ownership proof.
 
 No Android Smali patch or PRO APK was produced by this trace. Keep the current integration status unchanged until the Firebase listener and the exact account-ownership proof are verified.
+## Firebase license listener mapped (2026-12-11)
+
+The listener class has now been identified: `com.google.android.gms.internal.measurement.t4` implements Firebase `ValueEventListener`; the constructor used by `LicenseManager` is `(Object, 0xf, Object)`, storing the `LicenseManager` and effective member-code string.
+
+Confirmed behavior in `onDataChange`:
+- It rate-limits callback processing to 10 events per 60 seconds.
+- It compares the listener's member code with stored/override codes and can switch to a different effective code to avoid duplicate-code collisions.
+- If the license node does not exist, it creates a numeric timestamp value at `licenses/<member_code>` representing a trial expiry, using Remote Config `trial_days_limit` (default 7 days) and Firebase server-time offset.
+- If the node exists, it passes the raw snapshot value into the coroutine for further validation; the exact successful/expired state transition still needs the remainder of that coroutine traced.
+- The listener does not show a user-authentication step. The Firebase node is keyed by a member code resolved on the device, and the client can create a missing trial record itself.
+
+Ownership implication: this listener is not proof of account ownership. The legacy system appears to identify a device/member-code slot and manage a timestamp/trial value, not authenticate a human account. Do not auto-claim a Supabase account based only on this listener, member code, or its timestamp. A separate explicit account recovery/verification flow is needed before linking a legacy code to a Supabase user.
