@@ -81,3 +81,36 @@
 - `d9/k.smali` quanh đoạn đọc SharedPreferences khóa `adc_enc` và đoạn gắn listener vào node licenses.
 - `AndroidManifest.xml` trong thư mục resources và Java resources.
 - `README.md` xác nhận repo vẫn là bản phục hồi, chưa phải Android project buildable.
+
+## Cầu nối liên kết tài khoản — 2026-12-11
+
+Đã tạo nền tảng liên kết tài khoản Supabase Auth với mã tài khoản ConTra cũ:
+
+### Bảng riêng tư
+
+- `contra_account_links`: ánh xạ một-một `auth.users.id` sang `account_id`; mỗi user và mỗi account chỉ liên kết một lần.
+- `contra_account_link_claims`: lưu SHA-256 của mã liên kết dùng một lần, account_id, thời hạn và người đã nhận.
+- Cả hai bảng bật RLS; không cấp quyền đọc/ghi cho `anon` hoặc `authenticated`. Chỉ backend `service_role` quản lý bảng.
+
+### RPC
+
+- `create_contra_account_claim(account_id, ttl_minutes)`: chỉ `service_role` gọi được; tạo token ngẫu nhiên 256-bit dạng HEX, chỉ lưu SHA-256, thời hạn 10–1440 phút. Backend quản trị sẽ dùng hàm này sau khi xác minh chủ tài khoản cũ.
+- `claim_contra_account(token)`: chỉ `authenticated` gọi được; lấy user từ `auth.uid()`, kiểm tra token còn hạn/chưa dùng, khóa bản ghi, từ chối nếu user hoặc account đã liên kết, sau đó ghi liên kết và đánh dấu token đã dùng trong cùng transaction.
+- Không có API công khai nào cho phép người dùng tự chọn account_id. Token chỉ được trả một lần từ hàm backend quản trị; cơ sở dữ liệu chỉ lưu hash.
+
+### Kiểm tra quyền sau khi tạo
+
+- Hai bảng đều có RLS bật.
+- `anon` và `authenticated` không có quyền SELECT trên hai bảng.
+- `claim_contra_account`: anon=false, authenticated=true, service_role=false.
+- `create_contra_account_claim`: chỉ service_role được EXECUTE.
+
+### Trạng thái còn thiếu
+
+Đây mới là cầu nối dữ liệu, chưa phải tính năng dùng được trong APK. Cần:
+1. Tạo luồng đăng ký/đăng nhập Supabase Auth trong Android app.
+2. Xây endpoint quản trị xác minh chủ mã thành viên cũ rồi mới gọi `create_contra_account_claim`; tuyệt đối không tự phát claim token cho account_id do người lạ khai báo.
+3. Xây UI nhập claim token và gọi `claim_contra_account` bằng phiên Supabase Auth.
+4. Sau khi liên kết xong, các API thanh toán/giftcode phải lấy account_id từ `contra_account_links` theo `auth.uid()`, không nhận account_id từ client.
+
+Không tạo claim token thật và không liên kết tài khoản nào trong lần triển khai này.
