@@ -28,7 +28,7 @@ if [[ -z "$APK" || ! -f "$APK" ]]; then
   exit 2
 fi
 APK_SHA256="$(sha256sum "$APK" | awk '{print $1}')"
-for cmd in java curl unzip sha256sum awk find git; do
+for cmd in java curl sha256sum awk find; do
   command -v "$cmd" >/dev/null 2>&1 || { echo "Missing $cmd. Install with: pkg install openjdk-21 curl unzip coreutils git -y"; exit 3; }
 done
 
