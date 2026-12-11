@@ -119,3 +119,25 @@ No speculative Smali guard has been inserted. Do not insert a local boolean, tru
 - TTS bytecode gates: not yet inserted.
 - PRO-gated APK: not yet built.
 - Existing successful APK artifact is a baseline test build, not a PRO-gated release.
+
+## Dependency-injection and network trace — 2026-12-11 follow-up
+
+The recovered Hilt/Dagger graph has now been traced far enough to identify the app's existing construction path:
+
+- `vTranslateApp` implements the generated application component entry point and initializes the generated component through `C5979f`.
+- `C5979f` lazily creates `C8644f`, the generated application component.
+- `MainActivity` obtains its ViewModel through the Hilt ViewModel factory path (`C8651m.class` / generated component lookup), and its activity component is derived from the application component.
+- `C8643e` is a generated provider factory used by `C8644f`. It already constructs the TTS dependencies (`VieNeuTtsEngine`, `VieNeuModelManager`, `VieNeuVoiceCatalog`, `VieNeuVoiceCloner`) and provides a shared `okhttp3.OkHttpClient`.
+- The existing OkHttp provider uses 120-second connect, read, and write timeouts. The graph also injects this client into existing network-facing services.
+
+This means a future small entitlement HTTP client can reuse the already bundled OkHttp dependency rather than introducing Retrofit or another networking library. However, no verified Supabase Auth session/token provider has been found in the inspected app-owned classes. The presence of Firebase SDKs, Firebase Realtime Database initialization, or an OkHttp client does not create a Supabase Auth session.
+
+### Current conclusion
+
+1. Reuse the existing OkHttp dependency/provider where appropriate; do not add a second HTTP stack.
+2. First implement or locate a real Supabase Auth session owner and secure token persistence. No app-owned Supabase Auth integration is currently verified.
+3. Add a small entitlement repository bound into the existing generated DI graph only after the session owner is defined.
+4. Keep the existing Firebase/legacy license graph untouched.
+5. Do not modify TTS coroutine workers until the authenticated entitlement repository can return verified, user-scoped feature keys and fail closed.
+
+The following are confirmed by source inspection: generated DI graph, existing OkHttp provider, TTS dependency providers, and the legacy Firebase startup. A Supabase Auth client/session, Retrofit client, and existing entitlement repository have not been verified in the recovered APK. This is a source-audit result, not proof that no such code exists in any uninspected binary-only component.
