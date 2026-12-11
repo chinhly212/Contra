@@ -159,10 +159,12 @@ Endpoint hỗ trợ:
 - `action=list`: trả danh sách tối đa 200 mã mới nhất để Admin hiển thị.
 - `action=set_active`: bật/tắt một mã đã tạo.
 
-Bảo vệ endpoint:
-- `verify_jwt=false` nhưng mọi thao tác đều yêu cầu header `x-admin-grant-secret` khớp secret `CONTRA_ADMIN_GRANT_SECRET` trên máy chủ.
-- Supabase service-role/secret key chỉ được đọc từ Edge Function; không đưa vào APK hoặc trình duyệt.
-- Không có quyền ghi trực tiếp từ app vào bảng mã khuyến mãi.
+Bảo vệ endpoint (version 2):
+- `verify_jwt=true`: yêu cầu JWT Supabase hợp lệ.
+- Edge Function gọi `auth.getUser(token)` và chỉ chấp nhận tài khoản có `app_metadata.role = admin`.
+- Tạo, liệt kê và bật/tắt mã đều đi qua Edge Function; Admin web gọi `supabase.functions.invoke("contra-admin-promo")`, không ghi trực tiếp vào bảng.
+- Service-role key chỉ nằm trong môi trường Edge Function, không đưa vào APK hoặc trình duyệt.
+- Không nhúng mã quản trị tĩnh vào frontend.
 
 Payload tạo mã dạng quyền tính năng:
 ```json
@@ -206,3 +208,12 @@ Lưu ý trạng thái: API đã deploy và đã đọc lại xác nhận version
 - `translation_engine_ocr_only`
 
 Các key được bật trong danh mục để Admin có thể chọn cấp quyền riêng từng engine. **Chưa gán chúng vào FREE/PRO_7D/PRO_30D/PRO_90D và chưa áp dụng khóa trong APK**, nhằm tránh thay đổi quyền người dùng trước khi hoàn tất đối chiếu điểm chọn engine trong UI. Key cũ `translation_engines` vẫn được giữ để tương thích.
+
+
+### Cập nhật 2026-12-11 — bảo vệ API Admin bằng JWT
+
+Đã nâng Edge Function `contra-admin-promo` lên version 2, trạng thái ACTIVE, bật `verify_jwt=true`. Hàm xác thực lại người dùng và kiểm tra `app_metadata.role = admin` trước khi dùng service-role để thao tác dữ liệu. Repository `admin-` đã được cập nhật để tạo/list/tắt mã qua Function thay vì gọi trực tiếp bảng `contra_promo_codes`.
+
+### Trạng thái GitHub Pages
+
+Workflow vẫn chưa deploy được: log xác nhận repository chưa bật/cấu hình GitHub Pages (`Get Pages site failed: Not Found`). Cần bật Pages trong Settings → Pages và chọn Build and deployment: GitHub Actions. Đây là cài đặt repository, không thể khắc phục chỉ bằng thay đổi file workflow.
