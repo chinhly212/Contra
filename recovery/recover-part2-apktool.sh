@@ -5,7 +5,6 @@ APK="${1:-}"
 TOOLS="$ROOT/.recovery-tools"
 OUT="$ROOT/recovered/vTranslate"
 mkdir -p "$TOOLS" "$OUT/.stages"
-APK_SHA256="$APK_SHA256"
 stage_is_current() {
   local stage="$1" marker="$OUT/.stages/$stage.done" recorded
   [[ -f "$marker" ]] || return 1
@@ -28,6 +27,7 @@ if [[ -z "$APK" || ! -f "$APK" ]]; then
   echo "Usage: bash recovery/recover-part2-apktool.sh /path/to/vTranslate_sign.apk"
   exit 2
 fi
+APK_SHA256="$(sha256sum "$APK" | awk '{print $1}')"
 for cmd in java curl unzip sha256sum awk find git; do
   command -v "$cmd" >/dev/null 2>&1 || { echo "Missing $cmd. Install with: pkg install openjdk-21 curl unzip coreutils git -y"; exit 3; }
 done
