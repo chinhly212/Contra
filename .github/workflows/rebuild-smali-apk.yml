@@ -49,8 +49,11 @@ jobs:
           test -s "$RUNNER_TEMP/contra-test.jks"
           keytool -list -keystore "$RUNNER_TEMP/contra-test.jks" -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null
           keytool -exportcert -keystore "$RUNNER_TEMP/contra-test.jks" -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" \
-            | openssl dgst -sha256 -binary | base64 -w0 > "$RUNNER_TEMP/test-cert-sha256.txt"
+            > "$RUNNER_TEMP/test-cert.der"
+          openssl dgst -sha256 -binary "$RUNNER_TEMP/test-cert.der" | base64 -w0 > "$RUNNER_TEMP/test-cert-sha256.txt"
+          sha256sum "$RUNNER_TEMP/test-cert.der" | awk '{print $1}' > "$RUNNER_TEMP/test-cert-sha256-hex.txt"
           test -s "$RUNNER_TEMP/test-cert-sha256.txt"
+          test -s "$RUNNER_TEMP/test-cert-sha256-hex.txt"
 
       - name: Pin integrity check to this test certificate
         shell: bash
@@ -115,8 +118,8 @@ jobs:
             --out "$RUNNER_TEMP/ConTra-test.apk" \
             "$RUNNER_TEMP/contra-aligned.apk"
           "$BT/apksigner" verify --verbose --print-certs "$RUNNER_TEMP/ConTra-test.apk" | tee "$RUNNER_TEMP/signature-report.txt"
-          EXPECTED="$(cat "$RUNNER_TEMP/test-cert-sha256.txt")"
-          grep -F "$EXPECTED" "$RUNNER_TEMP/signature-report.txt"
+          EXPECTED_HEX="$(cat "$RUNNER_TEMP/test-cert-sha256-hex.txt")"
+          grep -F "$EXPECTED_HEX" "$RUNNER_TEMP/signature-report.txt"
 
       - name: Upload test APK and reports
         uses: actions/upload-artifact@v4
@@ -127,5 +130,6 @@ jobs:
             ${{ runner.temp }}/signature-report.txt
             ${{ runner.temp }}/badging.txt
             ${{ runner.temp }}/test-cert-sha256.txt
+            ${{ runner.temp }}/test-cert-sha256-hex.txt
           if-no-files-found: error
           retention-days: 7
