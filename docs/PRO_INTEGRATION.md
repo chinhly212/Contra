@@ -192,3 +192,17 @@ Payload tạo mã cấp gói:
 ```
 
 Lưu ý trạng thái: API đã deploy và đã đọc lại xác nhận version 1 ACTIVE. Chưa kiểm thử tạo mã thực tế vì thao tác này cần secret quản trị đang được giữ kín; chưa tích hợp nút giao diện Admin. Chưa triển khai endpoint đổi mã cho APK vì cần ràng buộc account ID với danh tính đã xác thực của ứng dụng, tránh người dùng giả mạo ID tài khoản khác.
+
+## Cập nhật 2026-12-11 — tách quyền engine dịch
+
+Đã bổ sung 8 feature key riêng vào `contra_feature_catalog`, đối chiếu với enum engine trong mã đã khôi phục:
+- `translation_engine_gemini_api`
+- `translation_engine_gemini_web`
+- `translation_engine_deepseek_web`
+- `translation_engine_gemma_offline`
+- `translation_engine_groq_api`
+- `translation_engine_google_mlkit`
+- `translation_engine_marian_mt`
+- `translation_engine_ocr_only`
+
+Các key được bật trong danh mục để Admin có thể chọn cấp quyền riêng từng engine. **Chưa gán chúng vào FREE/PRO_7D/PRO_30D/PRO_90D và chưa áp dụng khóa trong APK**, nhằm tránh thay đổi quyền người dùng trước khi hoàn tất đối chiếu điểm chọn engine trong UI. Key cũ `translation_engines` vẫn được giữ để tương thích.
