@@ -123,3 +123,28 @@ Không thay LicenseManager cũ bằng một lớp mới và không xóa Firebase
 ### Những gì vẫn chưa thể kết luận từ lần đọc này
 
 Smali cho thấy trạng thái license và trial, nhưng chưa chỉ ra đầy đủ mỗi nút UI tương ứng với feature key nào. Do đó chưa được tự gán OCR, dịch, phụ đề, TTS hay clone giọng vào FREE/PRO. Cần lần theo từng màn hình Compose và các điểm gọi tính năng trước khi chốt bảng quyền.
+
+
+## Kiểm kê chức năng bổ sung từ mã nguồn đã giải mã
+
+Đã đọc lớp điều phối OCR/overlay `p113ha/C3589o0.java`, enum engine `p153k9/EnumC4187a.java`, và các lớp model/voice:
+
+- Luồng dịch màn hình nổi: chụp vùng màn hình → OCR → lọc nhiễu/ổn định nội dung → gửi văn bản qua engine dịch → hiển thị kết quả nổi. Có chế độ chỉ OCR (`ONLY_OCR`).
+- Các engine được liệt kê trong mã: Gemini API, Gemini Web, DeepSeek Web, Gemma 4B Offline, Groq API, Google ML Kit, OCR-only và Marian MT. Đây là lựa chọn engine, không tự động đồng nghĩa với quyền PRO.
+- Phụ đề có service nền riêng `SubtitleForegroundService`; trong service có pipeline OCR và các bước hậu xử lý/lọc nội dung bằng mô hình cục bộ.
+- VieNeu có quản lý tải/import/xóa model, model TTS tiêu chuẩn và model cloning riêng; `VieNeuVoiceCloner.cloneVoiceFromUri` xử lý tạo giọng từ file URI.
+- Các mục trên là năng lực được xác nhận trong code, chưa đủ bằng chứng để khẳng định cách chúng được trình bày thành tab/nút trong giao diện hoặc chính sách gói hiện tại.
+
+### Danh sách feature key dự kiến để tiếp tục đối chiếu UI
+
+Các key dưới đây chỉ là định danh kỹ thuật dự kiến, chưa phải quyết định mở/khóa:
+
+- `screen_ocr`: nhận dạng chữ từ màn hình.
+- `screen_translate`: dịch màn hình nổi.
+- `translation_engines`: lựa chọn engine dịch; cần tách theo engine nếu muốn cấp quyền từng engine.
+- `subtitle_processing`: xử lý/phụ đề qua service nền.
+- `tts_vieneu`: đọc văn bản bằng VieNeu.
+- `voice_model_download`: tải/import model giọng.
+- `voice_cloning`: tạo giọng từ mẫu âm thanh.
+
+Không bật bất kỳ feature gate nào chỉ dựa trên danh sách dự kiến này. Cần xác nhận điểm vào giao diện và các thao tác người dùng tương ứng trước khi áp dụng chính sách.
