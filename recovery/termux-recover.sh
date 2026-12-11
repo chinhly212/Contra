@@ -27,7 +27,7 @@ fi
 for cmd in java curl unzip find sha256sum awk date git; do
   command -v "$cmd" >/dev/null 2>&1 || {
     echo "Missing command: $cmd"
-    echo "Install requirements: pkg install openjdk-17 curl unzip coreutils git"
+    echo "Install requirements: pkg install openjdk-21 curl unzip coreutils git"
     exit 3
   }
 done
