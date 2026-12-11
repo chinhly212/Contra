@@ -12,7 +12,7 @@ Ngày kiểm tra: 2026-12-11
 - Android: `minSdk=26`, `targetSdk=34`, compile SDK 34.
 - Android Gradle Plugin được ghi trong APK inventory: `8.13.2`.
 - APK metadata ghi build revision: `327d5eb1220f8de8102e647096df2e7ea5df9475`.
-- Repo hiện có khoảng 9,723 tệp Java do JADX tái dựng và 11,173 tệp Smali theo cây Git hiện tại.
+- Repo hiện có khoảng 9,723 tệp Java do JADX tái dựng và 13,426 tệp Smali theo cây Git hiện tại.
 - Manifest xác nhận ứng dụng dùng Compose/Firebase component discovery; các tệp Java phục hồi là mã decompile, không phải source Kotlin nguyên bản.
 
 ## 2. Những gì chưa có
@@ -38,17 +38,16 @@ Không đổi applicationId/package hoặc signing key tùy tiện. Nếu thay p
 2. Phân nhóm 9,723 Java decompile: app-owned code, generated code, thư viện bên thứ ba. Không compile toàn bộ Java dump một cách mù quáng.
 3. Dùng Smali/APK gốc làm bằng chứng đối chiếu khi JADX bị lỗi hoặc thiếu logic.
 4. Build bản debug trước, cài trên thiết bị thử nghiệm, kiểm tra khởi động, đăng nhập cũ, OCR, overlay, dịch và TTS.
-5. Chỉ sau khi các luồng cũ ổn định mới thêm Supabase Auth, liên kết tài khoản và giao diện PRO.
-6. Giữ nguyên kiểm tra license cũ trong giai đoạn chuyển đổi; chỉ thay đường đọc entitlement sau khi có test hồi quy cho tài khoản cũ và quyền PRO vĩnh viễn.
+5. Giữ toàn bộ chức năng miễn phí; không thêm PRO, paywall TTS hoặc feature entitlement.
+6. Giữ nguyên LicenseManager cũ; chỉ đổi thời hạn dùng thử toàn app từ 7 lên 14 ngày, không sửa các nhánh xác thực/hết hạn khác.
 
-## 5. Hợp đồng xác thực cho tích hợp PRO
+## 5. Chính sách hiện hành
 
-- App đăng nhập Supabase Auth và gửi access token tới Edge Function.
-- Backend xác minh token với Supabase Auth; không tin user/account_id do app tự khai báo.
-- Backend tra `contra_account_links` bằng `auth.uid()` để lấy account_id đã liên kết.
-- Claim token chỉ được tạo sau khi admin xác minh chủ mã tài khoản cũ qua kênh tin cậy.
-- Không đưa service_role key, SePay secret, hoặc admin secret vào APK.
-- App không được gọi RPC nội bộ chỉ dành cho service_role.
+- Tất cả chức năng đều miễn phí trong 14 ngày dùng thử.
+- Khi hết 14 ngày, toàn bộ ứng dụng bị khóa cho đến khi giấy phép hợp lệ được kích hoạt.
+- Không triển khai PRO, paywall riêng cho TTS, gói 7/30/90 ngày hoặc entitlement theo tính năng.
+- `trial_days_limit` mặc định trong Smali là 14; Firebase Remote Config có thể ghi đè nên cấu hình từ xa cũng phải là số `14`.
+- Không đưa service_role key, SePay secret hoặc admin secret vào APK.
 
 ## 6. Điều kiện trước khi tạo APK
 
@@ -62,8 +61,8 @@ Không đổi applicationId/package hoặc signing key tùy tiện. Nếu thay p
 
 Đã kiểm tra workflow hiện có: `.github/workflows/rebuild-smali-apk.yml`.
 
-Workflow có trigger `workflow_dispatch` và thực hiện:
-1. Checkout repo, cài Java 17.
+Workflow có trigger `workflow_dispatch` và tự chạy khi push lên nhánh `audit-fixes-14-day-trial`. Workflow thực hiện:
+1. Checkout repo, cài Java 17 và Android build tools.
 2. Tải Apktool 3.0.3 và kiểm tra SHA-256.
 3. Tạo keystore test tạm thời (không phải khóa ký phát hành).
 4. Thay đúng một certificate pin cũ trong bản build tạm để test APK được ký bằng keystore vừa tạo; không sửa file Smali đã commit.
@@ -77,4 +76,5 @@ Giới hạn:
 - Workflow này chỉ là APK test tái dựng từ Smali/resources, không phải Android Gradle build.
 - APK ký bằng khóa tạm không thể cài đè lên bản gốc đã ký bằng khóa khác; cần gỡ bản cũ hoặc cài song song với applicationId khác (nhưng đổi applicationId cần cấu hình lại).
 - Không dùng khóa tạm để phát hành cho người dùng.
-- Chưa có kết quả run nào được xác minh trong lần kiểm tra này; cần chạy thủ công tại GitHub Actions > “Rebuild ConTra from Smali (test)” > “Run workflow”.
+- Run `48813759219` trên nhánh `audit-fixes-14-day-trial` đã thành công; toàn bộ bước dựng Smali, kiểm tra mặc định 14 ngày, package/version, zipalign và xác minh chữ ký đều pass.
+- Artifact `ConTra-smali-test-apk` đã được tạo, dung lượng khoảng 100.6 MB, hết hạn 2026-12-18. Đây là APK test ký bằng khóa tạm, không phải bản phát hành và chưa được cài/kiểm thử runtime trên điện thoại.
