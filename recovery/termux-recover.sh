@@ -38,6 +38,25 @@ if ! git -C "$ROOT" rev-parse --is-inside-work-tree >/dev/null 2>&1; then
 fi
 
 mkdir -p "$TOOLS" "$OUT" "$OUT/.stages"
+APK_SHA256="$(sha256sum "$APK" | awk '{print $1}')"
+stage_is_current() {
+  local stage="$1" marker="$OUT/.stages/$stage.done" recorded
+  [[ -f "$marker" ]] || return 1
+  recorded="$(cat "$marker")"
+  if [[ -z "$recorded" ]]; then
+    echo "Legacy $stage marker has no APK fingerprint; rerunning this stage safely."
+    rm -f "$marker"
+    return 1
+  fi
+  if [[ "$recorded" != "$APK_SHA256" ]]; then
+    echo "ERROR: $stage output belongs to a different APK."
+    echo "Current APK SHA-256: $APK_SHA256"
+    echo "Recorded APK SHA-256: $recorded"
+    echo "Use a clean recovery checkout/output directory for another APK."
+    exit 8
+  fi
+  return 0
+}
 
 verify_file() {
   local file="$1" expected="$2" label="$3" actual
@@ -81,20 +100,20 @@ if [[ ! -f "$JADX_BIN" ]]; then
 fi
 chmod +x "$JADX_BIN"
 
-if [[ ! -f "$OUT/.stages/jadx.done" ]]; then
+if ! stage_is_current jadx; then
   echo "[1/4] Decompiling APK bytecode (existing partial output will be kept)..."
   mkdir -p "$OUT/java"
   "$JADX_BIN" --show-bad-code --deobf -d "$OUT/java" "$APK"
-  touch "$OUT/.stages/jadx.done"
+  printf '%s\n' "$APK_SHA256" > "$OUT/.stages/jadx.done"
 else
   echo "[1/4] JADX already completed; skipping."
 fi
 
-if [[ ! -f "$OUT/.stages/apktool.done" ]]; then
+if ! stage_is_current apktool; then
   echo "[2/4] Decoding manifest, resources, and assets (existing partial output will be kept)..."
   mkdir -p "$OUT/resources"
   java -jar "$APKTOOL_JAR" d -f "$APK" -o "$OUT/resources"
-  touch "$OUT/.stages/apktool.done"
+  printf '%s\n' "$APK_SHA256" > "$OUT/.stages/apktool.done"
 else
   echo "[2/4] APKTool already completed; skipping."
 fi
@@ -103,7 +122,7 @@ echo "[3/4] Recording APK identity and output inventory..."
 {
   printf 'APK filename: %s\n' "$(basename "$APK")"
   printf 'APK SHA256: '
-  sha256sum "$APK" | awk '{print $1}'
+  printf '%s\n' "$APK_SHA256"
   printf 'Recovered at: '
   date -Iseconds
   printf '\nJADX version: %s\nAPKTool version: %s\n' "$JADX_VERSION" "$APKTOOL_VERSION"
