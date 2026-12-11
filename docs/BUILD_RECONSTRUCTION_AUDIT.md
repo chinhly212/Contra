@@ -60,3 +60,20 @@ The recovered APK gives reliable packaging metadata and a substantial native-lib
 The decoded resource strings contain the legacy Firebase project identifiers (project ID `vtranslate-ffe59`, storage bucket `vtranslate-ffe59.firebasestorage.app`, and matching sender/app identifiers). The tree does not contain a `google-services.json` file. This is evidence of the old APK's Firebase project, not proof that the old backend is still available or that a replacement project is configured.
 
 Do not paste the decoded API key into new source files or treat it as a server secret. Before rebuilding, decide whether to restore the legacy Firebase project configuration or migrate the relevant services; preserve the old license path until the migration is proven. Any Supabase service-role key and SePay webhook secret must remain server-side.
+
+
+## Smali rebuild path (preferred first test)
+
+The repository contains two Apktool dex source roots: `smali/` and `smali_classes2/`, totaling 13,426 Smali files. The recovered directory also contains `AndroidManifest.xml`, `apktool.yml`, `assets/`, `lib/arm64-v8a/`, and decoded `res/`. This is a much closer rebuild input than the JADX Java tree.
+
+A manual GitHub Actions workflow was added at `.github/workflows/contra-test-apk.yml`. It is intentionally `workflow_dispatch` only and:
+
+1. Downloads Apktool 3.0.3 and verifies its published SHA-256.
+2. Creates a disposable test signing key inside the runner.
+3. Calculates that test certificate's SHA-256/Base64 fingerprint and changes the integrity pin only in the runner's checkout (not in Git).
+4. Rebuilds the decoded tree with Apktool, aligns and signs the APK, then verifies the APK signature.
+5. Uploads a temporary test artifact with seven-day retention.
+
+This is a **test-only** path. Its signing key is regenerated on every run, so APKs from separate runs cannot update each other; uninstall the prior test build before installing a later one. It is not a production signing solution. Production releases require a persistent, securely stored signing key and a separately reviewed migration/upgrade plan. The original source pin remains unchanged in Git.
+
+The workflow has been committed but has not yet been executed. A successful CI run, signature verification, installation, and on-device smoke test are still required before calling the rebuild successful.
