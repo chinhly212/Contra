@@ -166,3 +166,27 @@ Quyết định sản phẩm ngày 2026-12-11:
 
 **Chưa chốt ánh xạ từng tính năng cụ thể vào từng gói.** Việc này phải hoàn tất bằng cách truy vết điểm vào UI và điểm gọi chức năng trong Smali/Java đã khôi phục. Không suy đoán feature gate từ tên thư viện hoặc engine; không khóa nhầm OCR/dịch/phụ đề/TTS.
 
+## Kết quả truy vết mã nguồn — vòng 1 (2026-12-11)
+
+Đã đối chiếu các file decompile trên nhánh `feature/flexible-entitlements-promocodes`:
+
+| Nhóm chức năng | Bằng chứng trong mã khôi phục | Kết luận hiện tại |
+|---|---|---|
+| Engine dịch/OCR | `p153k9/EnumC4187a.java` | Có các lựa chọn Gemini API, Gemini Web, DeepSeek Web, Gemma 4B Offline, Groq API, Google ML Kit, OCR-only và Marian MT. Đây là danh sách engine, chưa chứng minh gói nào được dùng engine nào. |
+| Luồng overlay OCR/dịch | `p113ha/C3589o0.java` | Có bộ điều phối dùng `OcrEngine`, overlay `BubbleService` và enum engine. Cần truy tiếp composable/nút thao tác để đặt gate đúng chỗ. |
+| Phụ đề | `core/subtitle/SubtitleForegroundService.java` | Xác nhận service riêng; có OCR, lọc nhiễu và hậu xử lý AI/offline. Chưa tìm thấy bằng chứng về quota hoặc điều kiện PRO hiện tại. |
+| VieNeu TTS | `core/tts/vieneu/VieNeuModelManager.java` | Có tải model TTS tiêu chuẩn, import ZIP, xóa model và trạng thái model đã tải. |
+| Tải model cloning | `VieNeuModelManager.java` | Có URL và luồng tải model cloning riêng; tách biệt model TTS tiêu chuẩn. |
+| Voice cloning | `core/tts/vieneu/clone/VieNeuVoiceCloner.java` | Xác nhận hàm `cloneVoiceFromUri` nhận file URI và thực hiện pipeline cloning. |
+
+### Điểm cần bảo toàn khi tích hợp
+
+- `MainActivity.java` kiểm tra SHA-256 chứng thư ký APK trước khi dựng giao diện Compose. Không bỏ qua kiểm tra này để làm feature gating.
+- `MainActivity` gọi nội dung Compose qua lambda `C3564c`; cần truy đúng lambda và các composable con trước khi gắn gate vào UI.
+- Không đặt khóa chỉ ở nút giao diện: các thao tác thực thi quan trọng (bắt đầu subtitle service, tải model cloning, gọi clone, gọi engine) cũng cần được kiểm tra quyền tại điểm thực thi.
+- Không xóa luồng OCR/dịch/TTS hoặc thay đổi LicenseManager cũ trong bước kiểm kê.
+
+### Chưa đủ căn cứ để gán quyền theo giá
+
+Dữ liệu decompile đã xác nhận sự tồn tại của các năng lực trên, nhưng chưa chứng minh chức năng nào đang là FREE, PRO hay có giới hạn. Vì vậy chưa áp dụng mapping giả định. Vòng tiếp theo cần truy navigation/composable từ `C3564c`, tìm các màn hình chọn engine, phụ đề, model TTS/cloning và đối chiếu các điểm gọi thực tế. Sau đó mới lập ma trận FREE / PRO_7D / PRO_30D / PRO_90D / PROMO và triển khai gate.
+
