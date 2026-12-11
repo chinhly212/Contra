@@ -34,22 +34,22 @@ jobs:
             -o "$RUNNER_TEMP/apktool.jar"
           echo "dbf930b076c6b9be08d57c449cacefc3bdd6b71ebd59b3066fc0e1f5b14f9423  $RUNNER_TEMP/apktool.jar" | sha256sum -c -
 
-      - name: Load stable test signing key
+      - name: Generate temporary test signing key
         shell: bash
         env:
-          KEYSTORE_BASE64: ${{ secrets.CONTRA_TEST_KEYSTORE_BASE64 }}
-          KEYSTORE_PASSWORD: ${{ secrets.CONTRA_TEST_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.CONTRA_TEST_KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.CONTRA_TEST_KEY_PASSWORD }}
+          KEYSTORE_PASSWORD: contra-test-store
+          KEY_ALIAS: contra-test
+          KEY_PASSWORD: contra-test-key
         run: |
           set -euo pipefail
-          if [[ -z "$KEYSTORE_BASE64" || -z "$KEYSTORE_PASSWORD" || -z "$KEY_ALIAS" || -z "$KEY_PASSWORD" ]]; then
-            echo "::error::Configure all four CONTRA_TEST_* repository secrets before building."
-            exit 1
-          fi
-          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/contra-test.jks"
-          test -s "$RUNNER_TEMP/contra-test.jks"
-          keytool -list -keystore "$RUNNER_TEMP/contra-test.jks" -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" >/dev/null
+          keytool -genkeypair -noprompt \
+            -keystore "$RUNNER_TEMP/contra-test.jks" \
+            -storetype JKS \
+            -storepass "$KEYSTORE_PASSWORD" \
+            -keypass "$KEY_PASSWORD" \
+            -alias "$KEY_ALIAS" \
+            -dname "CN=ConTra Temporary Test,O=ConTra,C=VN" \
+            -keyalg RSA -keysize 2048 -validity 3650
           keytool -exportcert -keystore "$RUNNER_TEMP/contra-test.jks" -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" \
             > "$RUNNER_TEMP/test-cert.der"
           openssl dgst -sha256 -binary "$RUNNER_TEMP/test-cert.der" | base64 -w0 > "$RUNNER_TEMP/test-cert-sha256.txt"
@@ -105,9 +105,9 @@ jobs:
       - name: Align, sign and verify test APK
         shell: bash
         env:
-          KEYSTORE_PASSWORD: ${{ secrets.CONTRA_TEST_KEYSTORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.CONTRA_TEST_KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.CONTRA_TEST_KEY_PASSWORD }}
+          KEYSTORE_PASSWORD: contra-test-store
+          KEY_ALIAS: contra-test
+          KEY_PASSWORD: contra-test-key
         run: |
           set -euo pipefail
           BT="$ANDROID_HOME/build-tools/35.0.0"
