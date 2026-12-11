@@ -256,3 +256,27 @@ Cấu hình đã kiểm tra trực tiếp trên Supabase project `sfibzrpvfbvscb
 - Chưa gán feature key cho các ô Biên tập Video/Tải Video/Trợ lý AI/Cộng đồng chỉ dựa trên ảnh; phải truy ra đúng điểm gọi tính năng trong mã trước khi khóa/mở.
 
 **Quy tắc khi viết payment backend:** mọi bản ghi mua gói phải ghi rõ `pro_forever=false`; không dựa vào default hiện tại của cột này. Khi thanh toán thành công, cộng nối thời hạn từ `greatest(expires_at, now())`; không được ghi đè hoặc hạ quyền PRO vĩnh viễn cũ. Webhook phải xác minh chữ ký SePay và chống xử lý trùng mã giao dịch.
+
+
+## Cập nhật chính sách quyền — 2026-12-11 (quyết định mới nhất)
+
+Người dùng đã thay đổi chính sách: **chỉ Text To Speech thuộc PRO; mọi chức năng còn lại đều FREE.** Chính sách này thay thế các đoạn mô tả cũ về việc khóa một số tính năng OCR/dịch/phụ đề theo mức độ quan trọng.
+
+- FREE: trình biên tập video, dịch màn hình (bao gồm OCR và các engine dịch), tải video và mọi chức năng khác ngoài nhóm Text To Speech.
+- PRO: chỉ nhóm Text To Speech, bao gồm các quyền kỹ thuật VieNeu TTS (tts_vieneu), tạo giọng từ mẫu (voice_cloning) và tải/quản lý model giọng (voice_model_download).
+- PRO_7D / PRO_30D / PRO_90D mở cùng bộ quyền TTS; chỉ khác thời hạn và giá.
+- PRO_FOREVER tiếp tục được giữ nguyên và mở nhóm TTS vĩnh viễn.
+- Không coi 15 feature keys là 15 chức năng chính. Đây là các quyền kỹ thuật nằm trong các nhóm chức năng của app.
+
+### Trạng thái Supabase sau cập nhật
+
+Đã cập nhật bảng contra_plan_features trong project sfibzrpvfbvscbghbnjv và truy vấn xác minh:
+
+| Gói | Số quyền | Quyền |
+|---|---:|---|
+| FREE | 12 | Tất cả key đang hoạt động ngoại trừ 3 key TTS |
+| PRO_7D | 3 | tts_vieneu, voice_cloning, voice_model_download |
+| PRO_30D | 3 | Cùng bộ 3 quyền TTS |
+| PRO_90D | 3 | Cùng bộ 3 quyền TTS |
+
+Cấu hình database đã được cập nhật thành công. Việc này **chưa tự cập nhật APK**: entitlement checker, UI Compose/Smali, mô tả quyền lợi trong màn hình chọn gói và giao diện Admin vẫn cần được đồng bộ. Không tuyên bố APK đã sửa hoặc build cho đến khi có source/build pipeline khả dụng và kiểm thử thực tế.
