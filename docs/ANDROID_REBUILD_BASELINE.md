@@ -58,3 +58,23 @@ Không đổi applicationId/package hoặc signing key tùy tiện. Nếu thay p
 - Build debug thành công trên CI.
 - Có test cài đặt/nâng cấp và xác nhận dữ liệu license cũ không bị mất.
 
+## 7. GitHub Actions kiểm thử APK từ Smali
+
+Đã kiểm tra workflow hiện có: `.github/workflows/rebuild-smali-apk.yml`.
+
+Workflow có trigger `workflow_dispatch` và thực hiện:
+1. Checkout repo, cài Java 17.
+2. Tải Apktool 3.0.3 và kiểm tra SHA-256.
+3. Tạo keystore test tạm thời (không phải khóa ký phát hành).
+4. Thay đúng một certificate pin cũ trong bản build tạm để test APK được ký bằng keystore vừa tạo; không sửa file Smali đã commit.
+5. Dựng APK từ `recovered/vTranslate/resources`.
+6. Kiểm tra package `com.tieuhongtuyen.vtranslate`, version 75/8.0.
+7. zipalign, ký, xác minh chứng thư và upload artifact trong 7 ngày.
+
+Đã kiểm tra trước điều kiện workflow: tệp `MainActivity.smali` tồn tại và chứa đúng một lần certificate pin cũ mà workflow tìm kiếm.
+
+Giới hạn:
+- Workflow này chỉ là APK test tái dựng từ Smali/resources, không phải Android Gradle build.
+- APK ký bằng khóa tạm không thể cài đè lên bản gốc đã ký bằng khóa khác; cần gỡ bản cũ hoặc cài song song với applicationId khác (nhưng đổi applicationId cần cấu hình lại).
+- Không dùng khóa tạm để phát hành cho người dùng.
+- Chưa có kết quả run nào được xác minh trong lần kiểm tra này; cần chạy thủ công tại GitHub Actions > “Rebuild ConTra from Smali (test)” > “Run workflow”.
