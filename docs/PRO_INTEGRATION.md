@@ -280,3 +280,8 @@ Người dùng đã thay đổi chính sách: **chỉ Text To Speech thuộc PRO
 | PRO_90D | 3 | Cùng bộ 3 quyền TTS |
 
 Cấu hình database đã được cập nhật thành công. Việc này **chưa tự cập nhật APK**: entitlement checker, UI Compose/Smali, mô tả quyền lợi trong màn hình chọn gói và giao diện Admin vẫn cần được đồng bộ. Không tuyên bố APK đã sửa hoặc build cho đến khi có source/build pipeline khả dụng và kiểm thử thực tế.
+
+
+### Bổ sung kiểm tra quyền hiệu lực
+
+RPC get_contra_effective_features(text) đã được chỉnh để không cấp tất cả feature_catalog cho PRO vĩnh viễn. Bộ quyền hiệu lực là hợp của mapping FREE + mapping gói đang hoạt động + account_feature_grants còn hạn. Do đó PRO có 12 quyền FREE và chỉ thêm 3 quyền TTS. Gift entitlement (plan_code=GIFT) cũng được ánh xạ về bộ quyền PRO_7D; check constraint plan_code đã cho phép GIFT để tương thích với RPC redeem_contra_giftcode. RPC vẫn chỉ cho service_role thực thi; anon/authenticated không có EXECUTE.
