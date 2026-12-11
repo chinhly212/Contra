@@ -285,3 +285,17 @@ Cấu hình database đã được cập nhật thành công. Việc này **chư
 ### Bổ sung kiểm tra quyền hiệu lực
 
 RPC get_contra_effective_features(text) đã được chỉnh để không cấp tất cả feature_catalog cho PRO vĩnh viễn. Bộ quyền hiệu lực là hợp của mapping FREE + mapping gói đang hoạt động + account_feature_grants còn hạn. Do đó PRO có 12 quyền FREE và chỉ thêm 3 quyền TTS. Gift entitlement (plan_code=GIFT) cũng được ánh xạ về bộ quyền PRO_7D; check constraint plan_code đã cho phép GIFT để tương thích với RPC redeem_contra_giftcode. RPC vẫn chỉ cho service_role thực thi; anon/authenticated không có EXECUTE.
+
+
+## Cập nhật chính sách quyền mới nhất — 2026-12-11
+
+Quyết định mới nhất của người dùng thay thế mọi chính sách phân tầng trước đó:
+
+- FREE: trình biên tập video, dịch màn hình/OCR/phụ đề và engine dịch, tải video, cùng mọi chức năng không thuộc Text To Speech.
+- PRO duy nhất: Text To Speech, gồm `tts_vieneu`, `voice_cloning`, `voice_model_download`.
+- PRO 7 ngày (15.000đ), 30 ngày (50.000đ), 90 ngày (130.000đ) và PRO vĩnh viễn có cùng quyền lợi TTS; chỉ thời hạn khác nhau.
+- Supabase `contra_plan_features` đã được cập nhật và truy vấn xác minh: FREE có 12 key không phải TTS; mỗi gói PRO có đúng 3 key TTS.
+- RPC `get_contra_effective_features` hợp nhất 12 quyền FREE với 3 quyền TTS khi PRO còn hiệu lực; PRO vĩnh viễn không được tự mở toàn bộ feature catalog.
+- Edge Function `contra-admin-promo` đã nâng lên version 4, vẫn yêu cầu JWT Admin, và kiểm tra allowlist phía máy chủ để mã cấp quyền feature chỉ được chứa 3 key TTS. Giao diện Admin web chỉ hiển thị 3 key TTS trong danh sách cấp PRO.
+
+**Giới hạn triển khai còn lại:** mã phục hồi Android trong repo ConTra chưa có Android Gradle project hoàn chỉnh; chưa có entitlement checker được nối vào các điểm gọi tính năng trong APK, chưa có UI mua gói/đổi mã trong APK, và chưa build/kiểm thử APK mới. Vì vậy không được coi việc cập nhật database/Admin là đã hoàn tất cập nhật app. Giữ nguyên LicenseManager/Firebase cũ, mã thành viên, secure cache/HMAC, device tracking và signature check trong khi tích hợp app; không khóa nhầm ba nhóm chức năng FREE.
