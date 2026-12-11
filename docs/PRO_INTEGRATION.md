@@ -230,3 +230,29 @@ Workflow vẫn chưa deploy được: log xác nhận repository chưa bật/c�
 Enum engine dịch trong APK xác nhận đúng 8 lựa chọn: Gemini API, Gemini Web, DeepSeek Web, Gemma 4B Offline, Groq API, Google ML Kit, Chỉ bóc tách OCR và Marian MT. Mã nguồn cũng xác nhận có OCR Paddle, dịch màn hình nổi, dịch phụ đề qua `SubtitleForegroundService`, tải/quản lý model VieNeu và tạo giọng từ mẫu qua `VieNeuVoiceCloner`.
 
 Chưa đủ bằng chứng để xác định giới hạn tính năng theo từng gói chỉ từ tên lớp đã giải mã; cần tiếp tục truy vết các điểm gọi UI và logic license trước khi gán quyền cho FREE/PRO_7D/PRO_30D/PRO_90D.
+
+
+## Chốt yêu cầu và cập nhật 2026-12-11 — ba gói có cùng toàn bộ quyền PRO
+
+Quyết định cuối cùng của người dùng: **PRO_7D, PRO_30D và PRO_90D mở cùng một bộ tính năng PRO; chỉ khác thời hạn.** Không phân tầng quyền theo giá.
+
+Cấu hình đã kiểm tra trực tiếp trên Supabase project `sfibzrpvfbvscbghbnjv`:
+
+| plan_code | Giá | Thời hạn | Nhãn |
+|---|---:|---:|---|
+| PRO_7D | 15.000đ | 7 ngày | — |
+| PRO_30D | 50.000đ | 30 ngày | Phổ biến |
+| PRO_90D | 130.000đ | 90 ngày | Tiết kiệm |
+
+Đã cập nhật `contra_plan_features`: cả ba gói hiện có cùng 15 feature key đang bật trong `contra_feature_catalog`, bao gồm OCR màn hình, dịch màn hình nổi, xử lý phụ đề, VieNeu TTS, tạo giọng, quản lý model giọng và toàn bộ 8 engine dịch. Đã truy vấn xác minh sau cập nhật: mỗi gói có 15 quyền và danh sách key giống nhau.
+
+**Trạng thái tích hợp thực tế:**
+- Đã có dữ liệu ba gói và giá trong `contra_plans`.
+- Đã đồng bộ bộ quyền 15 feature key cho cả ba gói trong Supabase.
+- Đã giữ nguyên `pro_forever` cho quyền PRO vĩnh viễn cũ.
+- Bảng `contra_payment_orders` đã tồn tại, có thời hạn đơn và trạng thái pending/paid/expired.
+- Chưa có Edge Function tạo đơn QR, tra cứu trạng thái đơn cho app hoặc webhook SePay trong project hiện tại.
+- Chưa có giao diện BottomSheet/màn QR trong APK. Repository hiện chỉ có mã JADX/Smali đã khôi phục và workflow dựng Smali; chưa có dự án Gradle Android hoàn chỉnh.
+- Chưa gán feature key cho các ô Biên tập Video/Tải Video/Trợ lý AI/Cộng đồng chỉ dựa trên ảnh; phải truy ra đúng điểm gọi tính năng trong mã trước khi khóa/mở.
+
+**Quy tắc khi viết payment backend:** mọi bản ghi mua gói phải ghi rõ `pro_forever=false`; không dựa vào default hiện tại của cột này. Khi thanh toán thành công, cộng nối thời hạn từ `greatest(expires_at, now())`; không được ghi đè hoặc hạ quyền PRO vĩnh viễn cũ. Webhook phải xác minh chữ ký SePay và chống xử lý trùng mã giao dịch.
