@@ -2,7 +2,7 @@
 set -Eeuo pipefail
 
 # Decode the supplied APK and place recovered output inside this Contra clone.
-# Run: pkg install openjdk-17 curl unzip coreutils git
+# Run: pkg install openjdk-21 curl unzip coreutils git
 # Then: termux-setup-storage
 # Then: bash recovery/termux-recover.sh "/sdcard/Download/vTranslate_sign.apk"
 # The APK itself is not copied into Git.
