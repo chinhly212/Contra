@@ -1,62 +1,67 @@
-# Contra — Android APK recovery
+# ConTra — Android APK recovery and restoration
 
-This repository is the destination for reconstructing the Android project from the supplied `(Mới) vTranslate_sign.apk`.
+This repository reconstructs the Android application from the supplied `vTranslate_sign.apk`. The original APK is not the original source project; recovered Java, Smali and resources are being used to rebuild a maintainable Android project.
 
-## Recovery status
+## Verified recovery status
 
-- [x] Inspect APK ZIP structure and identify DEX, resources, assets, and native libraries.
-- [x] Record the embedded Android Gradle Plugin version and build revision.
-- [x] Commit a Termux recovery script using pinned JADX/APKTool versions and SHA-256 verification.
-- [ ] Run decompilation against the supplied APK and commit the recovered output.
-- [ ] Reconstruct Gradle project configuration and source layout from the recovered output.
-- [ ] Build and test a new APK.
+- [x] APK inventory and recovery scripts committed.
+- [x] JADX Java reconstruction committed under `recovered/vTranslate/java/`.
+- [x] APKTool resources, manifest, assets and Smali committed under `recovered/vTranslate/resources/`.
+- [x] Main application package identified as `com.tieuhongtuyen.vtranslate`; display name is `ConTra`.
+- [x] MainActivity, OCR classes, overlay services, subtitle foreground service and VieNeu TTS/model classes are present in the recovered output.
+- [x] LicenseManager and the legacy license flow have been inspected at Smali level.
+- [x] Feature entitlement and PRO integration requirements documented in `docs/PRO_INTEGRATION.md`.
+- [ ] Reconstruct the Android Gradle project and dependency configuration.
+- [ ] Reconnect the recovered source/resources to a reproducible build.
+- [ ] Run a successful debug build and device smoke tests.
+- [ ] Implement and test feature-level entitlement checks without replacing the legacy identity/device/license safeguards.
 
-**Current state:** the APK has been inventoried, but its DEX bytecode and Android resources have not yet been decoded by JADX/APKTool. The repository is not yet a restored/buildable Android source project.
+**Current state:** the repository contains a large recovered code/resource tree, but does **not** yet contain a complete Android Gradle project at the repository root. A buildable APK has not yet been verified. Do not treat the recovered Java output as a drop-in original source tree: JADX output may contain obfuscated names, decompiler artifacts and incomplete Kotlin/Compose reconstruction.
 
-An APK contains compiled bytecode, not the original source tree. Decompilation can reconstruct readable Java and decoded resources, but may not recover original Kotlin files, names, comments, or all source-level structures.
+## Important compatibility constraints
 
-See [recovery/APK_INVENTORY.md](recovery/APK_INVENTORY.md) for the verified APK inventory.
+- Keep the existing member-code identity and its stored values. Do not generate a replacement ID for existing users.
+- Preserve the legacy secure license cache/HMAC, device tracking, server-time/clock rollback checks and APK signing-certificate validation while the new entitlement system is introduced.
+- Do not remove the legacy Firebase license flow until migration and rollback have been tested.
+- Never put Supabase `service_role` keys or payment webhook secrets in the APK or Git.
+- Do not assign OCR, screen translation, subtitle processing, TTS or voice cloning to a paid tier until the actual UI entry points and product policy have been verified.
+- Keep the original OCR, translation, subtitle and TTS implementations intact while adding entitlement checks at their verified entry points.
 
-## Run recovery in two separate stages (Termux)
+## Verified recovered components
 
-Put `vTranslate_sign.apk` in Download. Install the tools and clone the repository:
+| Area | Recovered evidence |
+|---|---|
+| App entry | `com/tieuhongtuyen/vtranslate/MainActivity.java` |
+| OCR | `core/ocr/OcrEngine.java`, `PaddleOcrEngine.java`, OCR models/utilities |
+| Screen overlay | `overlay/BubbleService.java`, `overlay/CapturePermissionActivity.java` |
+| Subtitles | `core/subtitle/SubtitleForegroundService.java` |
+| Translation engines | Enum includes Gemini API/Web, DeepSeek Web, Gemma offline, Groq, ML Kit, OCR-only and Marian MT |
+| Vietnamese TTS | `core/tts/vieneu/` model, tokenizer, phonemizer and voice classes |
+| Voice cloning | `core/tts/vieneu/clone/VieNeuVoiceCloner.java` |
+| Legacy license | LicenseManager class `d9/k` and MainActivity metadata/state |
 
-```bash
-pkg update
-pkg install openjdk-21 curl unzip coreutils git -y
-termux-setup-storage
-git clone https://github.com/chinhly212/Contra.git
-cd Contra
-```
+These are code-level findings, not a claim that every component has already been reconnected to a working UI or build.
 
-**Stage 1 — decompile DEX to reconstructed Java (JADX):**
+## Restoration sequence
 
-```bash
-bash recovery/recover-part1-jadx.sh "$HOME/storage/downloads/vTranslate_sign.apk"
-```
+1. Inventory the APK's build metadata, manifest, dependency hints, native libraries and resource configuration.
+2. Reconstruct Gradle settings, module structure, SDK levels, plugin versions and dependency declarations.
+3. Reconnect recovered source/resources incrementally; isolate decompiler-generated code that cannot compile as-is.
+4. Build a debug APK before changing licensing or feature behavior.
+5. Smoke-test launch, existing member ID, OCR, overlay translation, subtitle service and TTS.
+6. Add the server-backed entitlement checker as an additive layer; retain all legacy safeguards.
+7. Add tier-specific UI descriptions, promo redemption and payment only after the feature matrix is confirmed.
+8. Configure release signing through protected GitHub secrets and verify update compatibility.
 
-**Stage 2 — decode manifest, resources, assets and smali (APKTool):**
+## Recovery scripts (Termux)
 
-```bash
-bash recovery/recover-part2-apktool.sh "$HOME/storage/downloads/vTranslate_sign.apk"
-```
+The original recovery scripts remain available:
 
-Run Stage 2 only after Stage 1 completes. The tools are downloaded once and kept in `.recovery-tools/`. Each stage has a completion marker and does not intentionally erase existing partial output. JADX is limited to two worker threads and a 768 MB Java heap to reduce peak resource use. If Android kills Termux during an active stage, that stage may need to be rerun; completed stages are skipped.
+- `recovery/recover-part1-jadx.sh`
+- `recovery/recover-part2-apktool.sh`
 
-After both stages complete, publish the recovered output to GitHub:
+The original APK is not committed to Git. See `recovery/APK_INVENTORY.md` for the recorded input inventory and `docs/PRO_INTEGRATION.md` for the entitlement/backend plan.
 
-```bash
-git add recovered/vTranslate
-git commit -m "Add recovered vTranslate APK sources and resources"
-git push origin main
-```
+## Build status
 
-Keep sufficient free storage for the 180 MB APK, tools, and extracted output. The APK itself is not committed to Git. If the push fails, the script leaves the recovery commit locally and prints the command to retry.
-
-## Recovery output
-
-- `recovered/vTranslate/java/`: JADX reconstructed Java output.
-- `recovered/vTranslate/resources/`: APKTool decoded manifest, resources, assets, and smali.
-- `recovered/vTranslate/recovery-input.txt`: input APK SHA-256 and output counts.
-
-The decompiler output must still be inspected for errors. This procedure does not automatically recreate the original Gradle project or guarantee that a rebuilt APK will compile.
+There is currently no verified root `settings.gradle`, root `build.gradle`, `gradle.properties`, `app/build.gradle` or Android workflow in this commit. The next engineering task is therefore Gradle project reconstruction, not a speculative CI workflow that assumes a missing project layout.
