@@ -58,3 +58,26 @@
 3. Khôi phục cấu trúc Android Gradle và tích hợp màn hình chọn gói/thanh toán vào giao diện Compose hiện có.
 4. Tích hợp một bộ entitlement checker duy nhất cho toàn bộ feature keys PRO.
 5. Kiểm thử đơn hết hạn, webhook trùng, sai số tiền/nội dung, gia hạn, giftcode trùng và PRO vĩnh viễn trước phát hành.
+
+## Kiểm tra danh tính Firebase — 2026-12-11
+
+Đã kiểm tra trực tiếp các tệp phục hồi:
+
+- `recovered/vTranslate/resources/smali/d9/k.smali`: LicenseManager lấy mã thành viên qua `d9/k.c()`, sau đó đăng ký listener tại node Firebase `licenses/{memberCode}`.
+- Cùng tệp cho thấy mã thành viên được đọc từ SharedPreferences bằng khóa `adc_enc`; nếu không có giá trị thì lấy mã mặc định từ state nội bộ. Giá trị nằm trên thiết bị không phải bằng chứng xác thực quyền sở hữu tài khoản.
+- `AndroidManifest.xml` có các registrar Firebase Realtime Database và Remote Config. Không thấy registrar Firebase Authentication trong danh sách component được khai báo ở manifest đã khôi phục.
+- Repo không có `google-services.json`, Firebase Admin service credential, Gradle wrapper hoặc cấu hình Android Gradle đầy đủ ở root.
+- Vì vậy hiện chưa có bằng chứng về Firebase ID token hoặc phiên đăng nhập phía máy chủ có thể xác minh ở Supabase Edge Function. Chỉ gửi `account_id`/member code từ app lên API sẽ tạo lỗ hổng giả mạo tài khoản và nhận PRO cho người khác.
+
+### Quyết định an toàn
+
+1. Chưa triển khai endpoint app-facing nhận `account_id` do client tự khai báo.
+2. Không đưa service_role key, SePay secret hoặc khóa quản trị vào APK.
+3. Trước khi mở API tạo đơn/tra cứu đơn/đổi giftcode, cần có một chứng thư danh tính phía máy chủ gắn member code với tài khoản đã xác minh. Hướng phù hợp là bổ sung Firebase Authentication cho app và xác minh Firebase ID token ở backend; hoặc dùng một dịch vụ xác thực máy chủ khác có thể phát hành token đã ký. App Check/Play Integrity có thể hỗ trợ xác minh ứng dụng, nhưng không thay thế xác minh chủ tài khoản.
+4. Sau khi có luồng xác thực, API mới lấy account_id từ danh tính đã xác minh, không tin account_id trong body. Các RPC thanh toán và giftcode hiện vẫn chỉ dành cho service_role.
+
+### Bằng chứng đã kiểm tra
+
+- `d9/k.smali` quanh đoạn đọc SharedPreferences khóa `adc_enc` và đoạn gắn listener vào node licenses.
+- `AndroidManifest.xml` trong thư mục resources và Java resources.
+- `README.md` xác nhận repo vẫn là bản phục hồi, chưa phải Android project buildable.
