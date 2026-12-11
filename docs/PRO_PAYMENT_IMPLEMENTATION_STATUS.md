@@ -139,3 +139,10 @@ Bảng contra_plan_features đã được đồng bộ:
 - Chưa đồng bộ giao diện Admin để chỉ cấp/quản lý đúng quyền PRO TTS theo chính sách mới.
 - Chưa build hoặc phát hành APK mới. Repo vẫn là mã phục hồi, chưa có Android Gradle project hoàn chỉnh.
 - Chưa thay đổi thanh toán, webhook, QR hoặc cấu hình tài khoản ngân hàng.
+
+
+## Đồng bộ bộ quyền hiệu lực — 2026-12-11
+
+Đã sửa RPC public.get_contra_effective_features(text) để hợp nhất quyền FREE với quyền của gói đang hiệu lực và các quyền cấp riêng còn hạn. Không còn nhánh đặc biệt tự mở toàn bộ feature_catalog khi pro_forever=true; PRO vĩnh viễn giờ nhận đúng mapping PRO hiện tại, tức 12 quyền FREE + 3 quyền Text To Speech. Đã chạy kiểm thử transaction tạm cho PRO_7D và PRO_FOREVER, xác nhận cả hai trả đúng 15 quyền (12 FREE + 3 TTS); dữ liệu test đã rollback, không tạo tài khoản thật.
+
+Đã bổ sung giá trị GIFT vào check constraint contra_entitlements.plan_code_check vì RPC redeem_contra_giftcode hiện ghi plan_code='GIFT'. RPC effective features ánh xạ GIFT còn hạn về bộ quyền PRO_7D, vì vậy giftcode cấp thời hạn PRO cũng chỉ mở nhóm Text To Speech cộng với quyền FREE. Constraint đã được đọc lại xác nhận. Chưa chạy redeem giftcode end-to-end với mã thật.
