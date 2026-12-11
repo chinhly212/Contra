@@ -2,6 +2,9 @@ name: ConTra test APK (recovered Smali)
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - docs/recovered-source-status
 
 permissions:
   contents: read
