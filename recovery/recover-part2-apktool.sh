@@ -5,6 +5,25 @@ APK="${1:-}"
 TOOLS="$ROOT/.recovery-tools"
 OUT="$ROOT/recovered/vTranslate"
 mkdir -p "$TOOLS" "$OUT/.stages"
+APK_SHA256="$APK_SHA256"
+stage_is_current() {
+  local stage="$1" marker="$OUT/.stages/$stage.done" recorded
+  [[ -f "$marker" ]] || return 1
+  recorded="$(cat "$marker")"
+  if [[ -z "$recorded" ]]; then
+    echo "Legacy $stage marker has no APK fingerprint; rerunning this stage safely."
+    rm -f "$marker"
+    return 1
+  fi
+  if [[ "$recorded" != "$APK_SHA256" ]]; then
+    echo "ERROR: $stage output belongs to a different APK."
+    echo "Current APK SHA-256: $APK_SHA256"
+    echo "Recorded APK SHA-256: $recorded"
+    echo "Use a clean recovery checkout/output directory for another APK."
+    exit 8
+  fi
+  return 0
+}
 if [[ -z "$APK" || ! -f "$APK" ]]; then
   echo "Usage: bash recovery/recover-part2-apktool.sh /path/to/vTranslate_sign.apk"
   exit 2
@@ -22,7 +41,7 @@ if [[ ! -s "$JAR" ]]; then
 fi
 ACTUAL="$(sha256sum "$JAR" | awk '{print $1}')"
 if [[ "$ACTUAL" != "$EXPECTED" ]]; then echo "APKTool checksum mismatch; remove $JAR and retry."; exit 5; fi
-if [[ -f "$OUT/.stages/apktool.done" ]]; then
+if stage_is_current apktool; then
   echo "APKTool already marked complete. Nothing to do."
   exit 0
 fi
@@ -30,7 +49,7 @@ mkdir -p "$OUT/resources"
 echo "PART 2/2: decoding manifest, resources, assets and smali."
 echo "This runs separately from JADX to reduce peak load."
 java -Xmx768m -jar "$JAR" d -f "$APK" -o "$OUT/resources"
-touch "$OUT/.stages/apktool.done"
+printf '%s\n' "$APK_SHA256" > "$OUT/.stages/apktool.done"
 {
   echo "APK: $(basename "$APK")"
   echo "APK SHA256: $(sha256sum "$APK" | awk '{print $1}')"
