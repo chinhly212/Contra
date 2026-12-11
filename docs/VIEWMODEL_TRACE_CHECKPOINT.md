@@ -51,3 +51,18 @@ Do not replace or bypass this legacy flow. In particular, preserve its secure st
 ## Current implementation status
 
 The ViewModel and LicenseManager have now been located and their dependency boundary identified. Android Supabase Auth integration, TTS execution guards, and a PRO APK are still not implemented. The existing baseline test APK is not PRO-gated.
+## Deeper LicenseManager verification trace (2026-12-11)
+
+Additional Smali inspection confirms the following:
+
+- `Ld9/k;->a(...)` is an offline-cache integrity/time check. It reads `ce_enc` and `ce_hmac` from the secure preferences store, verifies the HMAC when possible, rejects a mismatched HMAC, rejects a missing/tampered cache sentinel, and rejects local time earlier than the cached timestamp. A legacy entry with no HMAC is explicitly trusted once; a Keystore-unavailable case also logs that the cached value is trusted.
+- `Ld9/k;->b(...)` performs a related server-time-offset / last-seen anti-clock-rollback check. When local real time is behind the last-seen time it sets the legacy activation state false and the associated integer state to 1. It also persists the time through the DataStore flow when the check passes.
+- `Ld9/i;` contains the 8-second Firebase-response timeout coroutine. If the license state remains null after the timeout, it marks the offline/timeout state and sets the license-state flow false.
+- License observation is attached to `licenses/<effective_member_code>` using Firebase Realtime Database `addValueEventListener`. The listener object is instantiated as `com.google.android.gms.internal.measurement.t4` with constructor discriminator `0xf`; its implementation still needs to be mapped to determine the exact license record fields and validation rules.
+- The constructor also observes `.info/serverTimeOffset`. Device metadata reporting is throttled to approximately 30 minutes in the inspected `Ld9/k;` flow and includes device/app information.
+
+### Security conclusion
+
+These checks establish integrity of a locally cached timestamp and consistency with Firebase/server time, but they do **not yet establish that the current person controls or owns the legacy member account**. The listener's record parsing and any device-binding/activation checks must be understood before using legacy state to issue a Supabase account claim. A member code, a locally cached HMAC, or a non-null activation flag alone must not be treated as sufficient ownership proof.
+
+No Android Smali patch or PRO APK was produced by this trace. Keep the current integration status unchanged until the Firebase listener and the exact account-ownership proof are verified.
