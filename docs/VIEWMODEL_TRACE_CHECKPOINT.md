@@ -2,29 +2,52 @@
 
 Date: 2026-12-11
 
-## Confirmed from recovered MainActivity.java
+## Correction: the ViewModel was found
 
-- MainActivity is `com.tieuhongtuyen.vtranslate.MainActivity`.
-- The activity constructs a `C0361u0` ViewModel delegate for `p315w8.C8651m`.
-- The delegate uses three `C8648j` factory/provider callbacks.
-- MainActivity exposes Compose state for `isActivated`, `trialDaysLeft`, and `memberCode`.
-- MainActivity retains the original signing-certificate SHA-256 pin check. Keep it enabled.
+The earlier checkpoint incorrectly stated that the ViewModel class was absent. The class is present in the committed Smali tree under its obfuscated runtime descriptor:
 
-## Source-tree findings
+- Runtime descriptor: `Lw8/m;`
+- File: `recovered/vTranslate/resources/smali/w8/m.smali`
+- JADX mapped/deobfuscated reference: `p315w8.C8651m`
 
-- JADX output contains `sources/p315w8/C8639a.java`, `C8648j.java`, and related helper classes.
-- JADX output does not contain `sources/p315w8/C8651m.java`.
-- The committed recursive tree snapshot did not expose a `C8651m` Smali file either.
-- GitHub code search returned no indexed matches for `C8651m`, `memberCode`, `isActivated`, or `LicenseManager`. This is not proof the classes are absent from the original APK; it describes the currently committed recovery snapshot.
+The descriptor mismatch explains why a filename search for `C8651m` did not find it.
 
-## Safe next implementation step
+## Confirmed ViewModel dependencies
 
-1. Re-run or repair the APK decode from the original APK so all dex/smali class directories are present, especially the class descriptor `Lp315w8/C8651m;`.
-2. Inspect `C8651m` and its factory/dependency classes before changing authentication or entitlement state.
-3. Preserve the existing Firebase/member-code/license flow and signature pin.
-4. Integrate Supabase Auth and the one-time account claim only after the legacy account ownership path is understood.
-5. Add fail-closed checks only to the three PRO keys: `tts_vieneu`, `voice_cloning`, and `voice_model_download`. All other feature areas remain FREE.
+`Lw8/m;` extends AndroidX `ViewModel` and its constructor receives:
+
+- `Ld9/k;` — LicenseManager
+- `Lga/a;` — data repository
+- `Lv9/a;` — app update checker
+- `Lv9/b;` — app update downloader
+
+The ViewModel exposes state backed by the LicenseManager, including the existing activation/trial/member-code state observed from MainActivity.
+
+## Confirmed legacy LicenseManager
+
+File: `recovered/vTranslate/resources/smali/d9/k.smali`
+
+Constructor dependencies explicitly identify:
+- DataStoreManager
+- SecureLicenseStore
+- MemberCodeOverrideManager
+- DeviceTrackerManager
+- DeviceFingerprintHelper
+- LicenseDeviceResolver
+
+It initializes Firebase Realtime Database and Firebase Remote Config. It observes the legacy license node and active-device records. The effective member code is resolved by method `c()`, which reads encrypted stored code `adc_enc`, falls back to the device resolver's default code, and applies a member-code override when present.
+
+Do not replace or bypass this legacy flow. In particular, preserve its secure storage, device tracking, Firebase listener behavior, and certificate pin check.
+
+## Safe integration direction
+
+1. Treat `Lw8/m;` as the actual ViewModel and `Ld9/k;` as the legacy license authority.
+2. Trace the existing member-code verification result and the exact authenticated owner signal before issuing a Supabase account claim. A displayed member code alone is not proof of ownership.
+3. Integrate Supabase Auth and one-time account claiming alongside the existing flow, not by replacing the LicenseManager.
+4. Fetch effective entitlements from the authenticated Supabase session. Never accept an arbitrary account ID from the APK and never embed a service-role/admin secret.
+5. Gate only these three execution permissions: `tts_vieneu`, `voice_cloning`, and `voice_model_download`. All other app features remain FREE.
+6. Preserve the original signing-certificate SHA-256 pin check.
 
 ## Current implementation status
 
-No Android Supabase Auth integration, TTS execution guard, or PRO APK has been implemented by this trace. Do not treat the existing baseline test APK as PRO-gated.
+The ViewModel and LicenseManager have now been located and their dependency boundary identified. Android Supabase Auth integration, TTS execution guards, and a PRO APK are still not implemented. The existing baseline test APK is not PRO-gated.
