@@ -146,3 +146,17 @@ Bảng contra_plan_features đã được đồng bộ:
 Đã sửa RPC public.get_contra_effective_features(text) để hợp nhất quyền FREE với quyền của gói đang hiệu lực và các quyền cấp riêng còn hạn. Không còn nhánh đặc biệt tự mở toàn bộ feature_catalog khi pro_forever=true; PRO vĩnh viễn giờ nhận đúng mapping PRO hiện tại, tức 12 quyền FREE + 3 quyền Text To Speech. Đã chạy kiểm thử transaction tạm cho PRO_7D và PRO_FOREVER, xác nhận cả hai trả đúng 15 quyền (12 FREE + 3 TTS); dữ liệu test đã rollback, không tạo tài khoản thật.
 
 Đã bổ sung giá trị GIFT vào check constraint contra_entitlements.plan_code_check vì RPC redeem_contra_giftcode hiện ghi plan_code='GIFT'. RPC effective features ánh xạ GIFT còn hạn về bộ quyền PRO_7D, vì vậy giftcode cấp thời hạn PRO cũng chỉ mở nhóm Text To Speech cộng với quyền FREE. Constraint đã được đọc lại xác nhận. Chưa chạy redeem giftcode end-to-end với mã thật.
+
+
+## Cập nhật chính sách quyền mới nhất — 2026-12-11
+
+Quyết định mới nhất của người dùng thay thế mọi chính sách phân tầng trước đó:
+
+- FREE: trình biên tập video, dịch màn hình/OCR/phụ đề và engine dịch, tải video, cùng mọi chức năng không thuộc Text To Speech.
+- PRO duy nhất: Text To Speech, gồm `tts_vieneu`, `voice_cloning`, `voice_model_download`.
+- PRO 7 ngày (15.000đ), 30 ngày (50.000đ), 90 ngày (130.000đ) và PRO vĩnh viễn có cùng quyền lợi TTS; chỉ thời hạn khác nhau.
+- Supabase `contra_plan_features` đã được cập nhật và truy vấn xác minh: FREE có 12 key không phải TTS; mỗi gói PRO có đúng 3 key TTS.
+- RPC `get_contra_effective_features` hợp nhất 12 quyền FREE với 3 quyền TTS khi PRO còn hiệu lực; PRO vĩnh viễn không được tự mở toàn bộ feature catalog.
+- Edge Function `contra-admin-promo` đã nâng lên version 4, vẫn yêu cầu JWT Admin, và kiểm tra allowlist phía máy chủ để mã cấp quyền feature chỉ được chứa 3 key TTS. Giao diện Admin web chỉ hiển thị 3 key TTS trong danh sách cấp PRO.
+
+**Giới hạn triển khai còn lại:** mã phục hồi Android trong repo ConTra chưa có Android Gradle project hoàn chỉnh; chưa có entitlement checker được nối vào các điểm gọi tính năng trong APK, chưa có UI mua gói/đổi mã trong APK, và chưa build/kiểm thử APK mới. Vì vậy không được coi việc cập nhật database/Admin là đã hoàn tất cập nhật app. Giữ nguyên LicenseManager/Firebase cũ, mã thành viên, secure cache/HMAC, device tracking và signature check trong khi tích hợp app; không khóa nhầm ba nhóm chức năng FREE.
