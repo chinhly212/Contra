@@ -74,6 +74,19 @@ Expected protected-feature behavior:
 - Missing key, expired plan, invalid session, account not linked, timeout, malformed response, or server error denies PRO-only operations (fail closed).
 - FREE features must not depend on this endpoint and must continue to work when the entitlement service is offline.
 
+## Confirmed Android ViewModel and legacy license boundary
+
+The actual obfuscated ViewModel has been located; the earlier statement that it was missing was incorrect.
+
+- ViewModel descriptor: `Lw8/m;`
+- File: `recovered/vTranslate/resources/smali/w8/m.smali`
+- MainActivity constructs the ViewModel using `Lw8/m.class`.
+- Its constructor receives `Ld9/k;` (LicenseManager), `Lga/a;` (data repository), `Lv9/a;` (update checker), and `Lv9/b;` (update downloader).
+- LicenseManager file: `recovered/vTranslate/resources/smali/d9/k.smali`
+- ViewModel fields `h` through `l` expose existing StateFlow/StateFlow-like state from the legacy LicenseManager.
+
+Preserve the legacy LicenseManager, secure license storage, Firebase listeners, device tracking, time-integrity checks, and original certificate pin. The legacy Firebase member-code/trial state is not proof of a human user's ownership of a Supabase account and must not be used alone to claim/link an account.
+
 ## Required Android integration contract
 
 Before inserting guards into the recovered Smali, implement and test a small app-owned entitlement bridge with these properties:
@@ -86,18 +99,22 @@ Before inserting guards into the recovered Smali, implement and test a small app
 6. It clears cached keys on logout and account switch. Cache identity is the Supabase Auth user, and the protected execution boundary must revalidate before starting work.
 7. UI can display a PRO lock, but UI state is never the authorization boundary.
 
-## Current integration blocker — do not bypass
+## Remaining integration blocker — do not bypass
 
-`MainActivity.java` constructs a ViewModel using `p315w8.C8651m.class`, but the recovered JADX directory `recovered/vTranslate/java/sources/p315w8/` does not contain `C8651m.java`. The directory contains only the other decompiled classes/interfaces. The corresponding `p315w8` Smali package was not found at the expected top-level `smali/` or `smali_classes2/` paths.
+Although the actual ViewModel and LicenseManager have been found, the recovered Android APK still has no verified Supabase Auth session integration or app-owned authenticated entitlement client. The existing ViewModel is wired to the legacy LicenseManager and data repository; it does not, by itself, provide a verified Supabase user session.
 
-The app's startup source also retains the original signing-certificate SHA-256 pin. The test build workflow replaces that one pin with its own test certificate pin while keeping the integrity check enabled. Do not remove or weaken this check.
+The next implementation step is to trace the app's dependency-injection graph and repository/network layer to determine whether a safe authenticated HTTP client or Supabase Auth session already exists. If none exists, add a minimal app-owned Supabase Auth/session bridge without replacing the legacy LicenseManager. Only after the bridge is verified should the three TTS operation boundaries be patched.
 
-Therefore, no speculative Smali guard has been inserted yet. The next safe implementation step is to locate the actual compiled ViewModel/auth owner and confirm the Android networking/dependency surface, then add the entitlement bridge and patch the confirmed method entry/worker boundaries. Build and install-test the APK only after Smali assembly, package/version checks, signature verification, and a runtime test of all four main functions.
+The startup source retains the original signing-certificate SHA-256 pin. The test build workflow replaces that one pin with its own test certificate pin while keeping the integrity check enabled. Do not remove or weaken this check.
+
+No speculative Smali guard has been inserted. Do not insert a local boolean, trust UI state, or embed an admin/service-role secret as a shortcut.
 
 ## Honest build status
 
 - Supabase entitlement endpoint: deployed.
 - Admin-only account claim endpoint: deployed.
+- Actual Android ViewModel: located at `Lw8/m;`.
+- Legacy LicenseManager: located at `Ld9/k;` and must be preserved.
 - Supabase Auth in recovered Android APK: not yet integrated.
 - TTS bytecode gates: not yet inserted.
 - PRO-gated APK: not yet built.
