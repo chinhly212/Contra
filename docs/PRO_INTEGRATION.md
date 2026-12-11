@@ -217,3 +217,16 @@ Các key được bật trong danh mục để Admin có thể chọn cấp quy�
 ### Trạng thái GitHub Pages
 
 Workflow vẫn chưa deploy được: log xác nhận repository chưa bật/cấu hình GitHub Pages (`Get Pages site failed: Not Found`). Cần bật Pages trong Settings → Pages và chọn Build and deployment: GitHub Actions. Đây là cài đặt repository, không thể khắc phục chỉ bằng thay đổi file workflow.
+
+### Cập nhật 2026-12-11 — lịch sử đổi mã trong Admin
+
+- Edge Function `contra-admin-promo` version 3 bổ sung action `list_redemptions`, yêu cầu JWT hợp lệ và role Admin như các action khác.
+- Trang `admin-` bổ sung khu vực “Lịch sử đổi mã”, hiển thị mã, account ID, quyền được cấp, thời điểm đổi và thời điểm hết quyền.
+- Lịch sử đọc tối đa 300 lượt gần nhất. Không cho frontend đọc trực tiếp bảng redemption.
+- Đã commit giao diện: `d4906dce047084941fb179bf06e2c42ec6f1c87b`; logic: `73c9105b6b94d0d7ceae9ee3c23d6913e321b680`.
+
+### Đối chiếu chức năng từ mã khôi phục
+
+Enum engine dịch trong APK xác nhận đúng 8 lựa chọn: Gemini API, Gemini Web, DeepSeek Web, Gemma 4B Offline, Groq API, Google ML Kit, Chỉ bóc tách OCR và Marian MT. Mã nguồn cũng xác nhận có OCR Paddle, dịch màn hình nổi, dịch phụ đề qua `SubtitleForegroundService`, tải/quản lý model VieNeu và tạo giọng từ mẫu qua `VieNeuVoiceCloner`.
+
+Chưa đủ bằng chứng để xác định giới hạn tính năng theo từng gói chỉ từ tên lớp đã giải mã; cần tiếp tục truy vết các điểm gọi UI và logic license trước khi gán quyền cho FREE/PRO_7D/PRO_30D/PRO_90D.
