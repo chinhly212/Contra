@@ -148,3 +148,47 @@ Các key dưới đây chỉ là định danh kỹ thuật dự kiến, chưa ph
 - `voice_cloning`: tạo giọng từ mẫu âm thanh.
 
 Không bật bất kỳ feature gate nào chỉ dựa trên danh sách dự kiến này. Cần xác nhận điểm vào giao diện và các thao tác người dùng tương ứng trước khi áp dụng chính sách.
+
+
+## Cập nhật 2026-12-11 — API Admin mã khuyến mãi
+
+Đã triển khai Edge Function `contra-admin-promo` trên Supabase project `sfibzrpvfbvscbghbnjv` (version 1, trạng thái ACTIVE).
+
+Endpoint hỗ trợ:
+- `action=create` (mặc định): tạo mã thủ công hoặc tự sinh; xác minh feature key/gói đang hoạt động; lưu thời hạn, lượt đổi tối đa, lượt tối đa mỗi tài khoản và ngày hết hạn mã.
+- `action=list`: trả danh sách tối đa 200 mã mới nhất để Admin hiển thị.
+- `action=set_active`: bật/tắt một mã đã tạo.
+
+Bảo vệ endpoint:
+- `verify_jwt=false` nhưng mọi thao tác đều yêu cầu header `x-admin-grant-secret` khớp secret `CONTRA_ADMIN_GRANT_SECRET` trên máy chủ.
+- Supabase service-role/secret key chỉ được đọc từ Edge Function; không đưa vào APK hoặc trình duyệt.
+- Không có quyền ghi trực tiếp từ app vào bảng mã khuyến mãi.
+
+Payload tạo mã dạng quyền tính năng:
+```json
+{
+  "action": "create",
+  "code": "CTWELCOME",
+  "entitlement_type": "features",
+  "feature_keys": ["screen_ocr"],
+  "duration_days": 7,
+  "max_redemptions": 100,
+  "max_per_account": 1,
+  "valid_until": null
+}
+```
+
+Payload tạo mã cấp gói:
+```json
+{
+  "action": "create",
+  "code": "CT7DAY",
+  "entitlement_type": "plan",
+  "plan_code": "PRO_7D",
+  "duration_days": 7,
+  "max_redemptions": 50,
+  "max_per_account": 1
+}
+```
+
+Lưu ý trạng thái: API đã deploy và đã đọc lại xác nhận version 1 ACTIVE. Chưa kiểm thử tạo mã thực tế vì thao tác này cần secret quản trị đang được giữ kín; chưa tích hợp nút giao diện Admin. Chưa triển khai endpoint đổi mã cho APK vì cần ràng buộc account ID với danh tính đã xác thực của ứng dụng, tránh người dùng giả mạo ID tài khoản khác.
