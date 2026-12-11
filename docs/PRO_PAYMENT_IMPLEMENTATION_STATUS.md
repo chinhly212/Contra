@@ -42,12 +42,12 @@
 - Các Edge Functions hiện thấy: contra-admin-password-reset, contra-admin-grant-pro, contra-admin-promo. Chưa thấy function tạo order, redeem giftcode cho app, poll order hoặc SePay webhook.
 - Repo Android hiện chưa có Gradle wrapper/build.gradle/settings.gradle ở root; README xác nhận còn là bản phục hồi, chưa phải dự án Android build được.
 - Đã thay policy đọc công khai contra_entitlements bằng policy chỉ admin đọc; đã xác minh anon không còn SELECT/INSERT/UPDATE trên bảng này.
-- Security Advisor còn cảnh báo RPC get_contra_effective_features(text) là SECURITY DEFINER và gọi được bởi anon/authenticated; cần quyết định luồng xác thực account_id trước khi khóa quyền EXECUTE hoặc thay API.
+- Đã khóa RPC get_contra_effective_features(text): anon/authenticated không còn EXECUTE; chỉ service_role gọi được. App phục hồi hiện dùng mã thành viên/Firebase RTDB, chưa gọi RPC Supabase này.
 - Security Advisor còn báo 5 bảng RLS chưa có policy (feature grants, giftcode redemptions, giftcodes, payment orders, promo redemptions); hiện chưa mở quyền client cho các bảng này.
 - Chưa tích hợp UI Compose, chưa cấu hình tài khoản nhận tiền, chưa kết nối SePay, chưa có APK mới.
 
 ## Bổ sung backend đã thực hiện ngày 2026-12-11\n- Đã tạo RPC `public.settle_contra_payment_order(uuid, text, bigint)` để xử lý cộng hạn và đánh dấu đơn đã thanh toán trong cùng transaction PostgreSQL.\n- RPC khóa dòng order (`FOR UPDATE`), chỉ nhận order pending chưa hết hạn, đối chiếu số tiền cố định theo 7/30/90 ngày, và dùng `provider_transaction_id` để chống xử lý webhook lặp.\n- Khi entitlement đang PRO có hạn, cộng nối từ hạn hiện tại; nếu `pro_forever = true` thì giữ nguyên quyền vĩnh viễn.\n- Đã kiểm tra quyền thực thi: `anon=false`, `authenticated=false`, `service_role=true`. RPC này chỉ là tầng settlement nội bộ; chưa có webhook SePay xác thực nên chưa thể tự xác nhận giao dịch thật.\n\n## Việc tiếp theo
-1. Tạo và kiểm thử các Edge Functions create-order, payment-status, redeem-giftcode, sepay-webhook.
+1. Xác định cơ chế xác minh chủ tài khoản ConTra (mã thành viên/Firebase RTDB) để Edge Functions không tin account_id do app tự gửi; sau đó triển khai create-order, payment-status, redeem-giftcode, sepay-webhook.
 2. Thêm cấu hình ngân hàng vào Supabase secrets/config, không hardcode trong APK.
 3. Khôi phục cấu trúc Android Gradle và tích hợp màn hình chọn gói/thanh toán vào giao diện Compose hiện có (không tự viết Java BottomSheet tách rời vì app gốc dùng Compose).
 4. Tích hợp một bộ entitlement checker duy nhất cho toàn bộ feature keys PRO.
