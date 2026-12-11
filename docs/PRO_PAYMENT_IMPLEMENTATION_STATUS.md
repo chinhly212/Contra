@@ -114,3 +114,28 @@
 4. Sau khi liên kết xong, các API thanh toán/giftcode phải lấy account_id từ `contra_account_links` theo `auth.uid()`, không nhận account_id từ client.
 
 Không tạo claim token thật và không liên kết tài khoản nào trong lần triển khai này.
+
+
+## Chính sách quyền mới nhất — 2026-12-11
+
+Người dùng chốt lại: **chỉ Text To Speech là PRO; tất cả chức năng khác đều FREE.** Quyết định này thay thế chính sách feature split cũ.
+
+- FREE: trình biên tập video, dịch màn hình/OCR/engine dịch, tải video và mọi chức năng không thuộc Text To Speech.
+- PRO: tts_vieneu, voice_cloning, voice_model_download.
+- PRO 7 ngày 15.000đ, PRO 30 ngày 50.000đ và PRO 90 ngày 130.000đ có cùng quyền lợi TTS, chỉ khác thời hạn.
+- PRO vĩnh viễn cũ phải tiếp tục được giữ nguyên.
+
+### Supabase đã cập nhật và xác minh
+
+Bảng contra_plan_features đã được đồng bộ:
+- FREE: 12 quyền (không có 3 key TTS).
+- Mỗi gói PRO có đúng 3 key TTS giống nhau.
+- Giá và thời hạn các gói không thay đổi.
+
+### Phần chưa hoàn thành
+
+- Chưa tích hợp bộ kiểm tra quyền mới vào app Android.
+- Chưa sửa giao diện Compose/Smali và phần mô tả quyền lợi trong màn hình mua gói.
+- Chưa đồng bộ giao diện Admin để chỉ cấp/quản lý đúng quyền PRO TTS theo chính sách mới.
+- Chưa build hoặc phát hành APK mới. Repo vẫn là mã phục hồi, chưa có Android Gradle project hoàn chỉnh.
+- Chưa thay đổi thanh toán, webhook, QR hoặc cấu hình tài khoản ngân hàng.
