@@ -103,3 +103,23 @@ Tài liệu: https://developer.sepay.vn/vi/sepay-webhooks/xac-thuc
 - Chưa có APK mới hoặc kiểm thử thanh toán thật.
 
 Thông tin cần cấu hình ở Supabase Secrets (không commit vào GitHub): mã ngân hàng, số tài khoản nhận tiền, tên chủ tài khoản, và secret webhook SePay. Không đưa service-role key vào APK.
+
+
+## Đối chiếu sâu LicenseManager từ Smali
+
+Đã đọc trực tiếp `recovered/vTranslate/resources/smali/d9/k.smali` và `.../MainActivity.smali`:
+
+- `d9/k` đúng là LicenseManager; nó nhận `DataStoreManager`, `SecureLicenseStore`, `memberCodeOverrideManager`, `deviceTrackerManager`, `deviceFingerprintHelper` và `licenseDeviceResolver`.
+- Member code lấy từ khóa SharedPreferences `adc_enc`; nếu chưa có thì lấy mã mặc định từ bộ tạo ID. Mã override có thể được ưu tiên nếu tồn tại. Vì vậy phải giữ nguyên cơ chế tạo/đọc mã VT cũ để không làm mất tài khoản đã có.
+- Cache thời điểm cấp phép được bảo vệ bằng HMAC trong SecureLicenseStore (khóa `ce_enc` và `ce_hmac`). Không được xóa hoặc ghi đè các khóa này khi bổ sung entitlement mới.
+- LicenseManager khởi tạo Firebase Realtime Database và Firebase Remote Config. Remote Config có mặc định `is_app_enabled=true` và `trial_days_limit=7`.
+- LicenseManager đồng bộ mã thành viên với node licenses và gắn listener thiết bị; luồng cũ có cả kiểm tra thời gian máy chủ/anti-clock rollback.
+- MainActivity có metadata trạng thái `isActivated`, `isAppKilled`, `trialDaysLeft`, `memberCode`; ngoài ra có kiểm tra SHA-256 chữ ký APK trước khi render nội dung app.
+
+### Hướng tích hợp an toàn đã xác định
+
+Không thay LicenseManager cũ bằng một lớp mới và không xóa Firebase cũ trong giai đoạn đầu. Giữ nguyên member code, secure cache/HMAC, device tracking, anti-clock rollback và signature validation. Tích hợp entitlement mới theo kiểu bổ sung: đọc quyền từ backend mới, hợp nhất với quyền FREE/PRO/mã khuyến mãi, rồi cung cấp kết quả cho từng feature gate. Chỉ chuyển hẳn backend cũ sau khi có bản build và dữ liệu migration được kiểm thử.
+
+### Những gì vẫn chưa thể kết luận từ lần đọc này
+
+Smali cho thấy trạng thái license và trial, nhưng chưa chỉ ra đầy đủ mỗi nút UI tương ứng với feature key nào. Do đó chưa được tự gán OCR, dịch, phụ đề, TTS hay clone giọng vào FREE/PRO. Cần lần theo từng màn hình Compose và các điểm gọi tính năng trước khi chốt bảng quyền.
