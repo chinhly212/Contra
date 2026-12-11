@@ -100,6 +100,15 @@ jobs:
           print("Verified: trial_days_limit fallback = 14 days")
           PY
 
+      - name: Check recovery script syntax
+        shell: bash
+        run: |
+          set -euo pipefail
+          for script in recovery/*.sh; do
+            bash -n "$script"
+          done
+          python3 -m py_compile recovery/tools/dex_class_map.py
+
       - name: Rebuild APK from decoded Smali and resources
         shell: bash
         run: |
