@@ -46,7 +46,7 @@ Không đổi applicationId/package hoặc signing key tùy tiện. Nếu thay p
 - Tất cả chức năng đều miễn phí trong 14 ngày dùng thử.
 - Khi hết 14 ngày, toàn bộ ứng dụng bị khóa cho đến khi giấy phép hợp lệ được kích hoạt.
 - Không triển khai PRO, paywall riêng cho TTS, gói 7/30/90 ngày hoặc entitlement theo tính năng.
-- `trial_days_limit` mặc định trong Smali là 14; Firebase Remote Config có thể ghi đè nên cấu hình từ xa cũng phải là số `14`.
+- `trial_days_limit` mặc định trong `d9/k.smali` và nhánh dự phòng trong `t4.smali` đều là 14; Firebase Remote Config có thể ghi đè nên cấu hình từ xa cũng phải là số `14`.
 - Không đưa service_role key, SePay secret hoặc admin secret vào APK.
 
 ## 6. Điều kiện trước khi tạo APK
