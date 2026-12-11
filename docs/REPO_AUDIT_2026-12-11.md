@@ -8,7 +8,7 @@
 
 ## Các thay đổi trên nhánh này
 
-1. `d9/k.smali`: giá trị mặc định `trial_days_limit` đổi từ 7 thành 14 (`0xe`). Chỉ đổi fallback, giữ nguyên luồng Firebase, LicenseManager, HMAC/secure storage, kiểm tra thời gian, thiết bị và certificate pin.
+1. `d9/k.smali`: giá trị mặc định Remote Config `trial_days_limit` đổi từ 7 thành 14 (`0xe`). `t4.smali`: nhánh dự phòng khi Remote Config trả về giá trị không hợp lệ cũng đổi từ 7 thành 14. Giữ nguyên luồng Firebase, LicenseManager, HMAC/secure storage, kiểm tra thời gian, thiết bị và certificate pin.
 2. Ba script recovery: mỗi marker `.stages/*.done` giờ lưu SHA-256 của APK nguồn. Script chỉ bỏ qua stage khi hash trùng; marker cũ rỗng sẽ chạy lại stage để xác minh; marker có hash khác sẽ dừng thay vì dùng nhầm output từ APK khác.
 3. `recover-part1-jadx.sh` và `recover-part2-apktool.sh`: bỏ các prerequisite không được sử dụng; `termux-recover.sh` hướng dẫn OpenJDK 21 phù hợp với Termux hiện tại.
 4. Workflow GitHub Actions: thêm kiểm tra mặc định 14 ngày và tự chạy khi push lên nhánh `audit-fixes-14-day-trial`.
@@ -18,7 +18,7 @@
 
 - GitHub Actions run: https://github.com/chinhly212/Contra/actions/runs/48813759219
 - Kết quả: **success**.
-- Các bước đã pass: xác minh certificate pin tạm trong workspace, xác minh `trial_days_limit = 14`, Apktool build, kiểm tra package/version, zipalign, apksigner verify và upload artifact.
+- Các bước đã pass: xác minh certificate pin tạm trong workspace, xác minh cả hai fallback `trial_days_limit = 14`, cú pháp script recovery, Apktool build, kiểm tra package/version, zipalign, apksigner verify và upload artifact.
 - Artifact: `ConTra-smali-test-apk`, khoảng 100,6 MB; hạn lưu đến 2026-12-18.
 - So sánh commit xác nhận sau lần build thành công, các commit tiếp theo chỉ sửa README/docs/recovery scripts; không thay đổi Smali/resources được dựng trong run đó.
 
