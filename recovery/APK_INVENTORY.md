@@ -1,53 +1,53 @@
 # APK inventory — vTranslate_sign.apk
 
-## Input
+## Input and metadata
 
-- File: `(Mới) vTranslate_sign.apk`
-- Size: approximately 180 MiB (188,743,680 bytes as displayed by the runtime)
+- File gốc: `(Mới) vTranslate_sign.apk`
+- Size: khoảng 180 MiB (188,743,680 bytes theo inventory ban đầu)
 - ZIP entries: 1,432
-- DEX files: `classes.dex` (10,462,628 bytes), `classes2.dex` (2,423,204 bytes)
-- Android Gradle Plugin recorded in APK metadata: `8.13.2`
+- DEX: `classes.dex` (10,462,628 bytes), `classes2.dex` (2,423,204 bytes)
+- Android Gradle Plugin ghi trong APK metadata: 8.13.2
 - Embedded build revision: `327d5eb1220f8de8102e647096df2e7ea5df9475`
 
-## Application identity recovered from DEX strings
+## Application identity
 
-- App package namespace observed in DEX descriptors: `com.tieuhongtuyen.vtranslate`
-- Main activity descriptor: `com.tieuhongtuyen.vtranslate.MainActivity`
-- Application class descriptor: `com.tieuhongtuyen.vtranslate.vTranslateApp`
-- Other app-owned class families include `core.ocr`, `core.subtitle`, `core.tts.vieneu`, `core.tts.vieneu.clone`, `data.db`, `data.network`, and `overlay`.
-- Confirmed app-owned class examples: `PaddleOcrEngine`, `MlKitOcrEngineImpl`, `SubtitleForegroundService`, `VieNeuModelManager`, `VieNeuPhonemizer`, `VieNeuTokenizer`, `VieNeuTtsEngine`, `VieNeuVoiceCloner`, `AppDatabase`, `GeminiWebClient`, `BubbleService`, and `CapturePermissionActivity`.
-- The DEX contains the model URL `https://huggingface.co/datasets/hongtuyen/vTranslate/resolve/main/kokoro.onnx`.
-- APK build metadata contains revision `327d5eb1220f8de8102e647096df2e7ea5df9475`; the source repository corresponding to this revision has not yet been identified.
+- Package trong manifest: `com.tieuhongtuyen.vtranslate`
+- Main Activity: `com.tieuhongtuyen.vtranslate.MainActivity`
+- Application class: `com.tieuhongtuyen.vtranslate.vTranslateApp`
+- Version code/name: 75 / 8.0
+- minSdk 26, targetSdk 34, compile SDK 34
 
-## Verified archive structure
+## Recovery đã được commit
 
-- `res/`: 755 entries
-- `assets/`: 479 entries, approximately 57.6 MB uncompressed
-- `lib/arm64-v8a/`: 32 native libraries
-- `classes.dex`, `classes2.dex`: compiled Dalvik bytecode
-- `resources.arsc`, `AndroidManifest.xml`: compiled Android resources and manifest
+- JADX reconstructed Java: khoảng 9,723 tệp trong `recovered/vTranslate/java/sources/`.
+- APKTool Smali: khoảng 11,173 tệp trong `recovered/vTranslate/resources/smali/`.
+- APKTool resources, manifest và assets nằm trong `recovered/vTranslate/resources/`.
+- Đây là kết quả decompile/giải mã, không phải source Kotlin nguyên bản; tên biến, cấu trúc và một phần logic có thể đã bị mất hoặc biến đổi.
 
-## Asset families observed
+## Framework / dependencies evidence
 
-- PaddleOCR model files: PP-OCRv5 mobile detection and recognition models
-- ML Kit OCR model data
-- Kokoro voice/model data and speaker arrays
-- Piper / eSpeak NG voice data
-- Vietnamese G2P data: `vieneu_vi_g2p.json`
-- Vietnamese tokenizer: `vieneu_tokenizer.json`
-- OCR character maps: `paddleocr_keys.txt`, `ppocrv5_keys.txt`
-- Fonts under `assets/fonts/`
+Manifest và metadata xác nhận component discovery cho Firebase Realtime Database, Firebase Remote Config, Firebase App Check, ML Kit. APK có metadata AndroidX Compose, Material 3, Navigation Compose, Hilt và Kotlin coroutines. Đây là bằng chứng thư viện được đóng gói, không bảo đảm tất cả đều có thể build lại trực tiếp từ Java dump.
 
-## Native libraries observed
+## Build configuration gap
 
-Examples include `libffmpegkit.so`, FFmpeg codec/filter/format/util libraries, `libpaddleocrncnn.so`, `libonnxruntime.so`, `libopencv_java4.so`, `libsherpa-onnx-jni.so`, `libllama.so`, and `libtranslate_jni.so`.
+Kiểm tra cây repo tại ngày 2026-12-11:
+- Không tìm thấy `settings.gradle(.kts)`.
+- Không tìm thấy `build.gradle(.kts)`.
+- Không tìm thấy Gradle wrapper hoặc `gradle-wrapper.properties`.
+- Không tìm thấy `google-services.json`.
 
-## Dependencies / framework evidence
+Do đó repo chưa phải project Android Gradle buildable. Không được suy đoán dependency graph hoàn chỉnh chỉ từ danh sách thư viện trong APK. Cần khôi phục build configuration từ source revision đáng tin cậy hoặc tái dựng thủ công, sau đó kiểm thử.
 
-The APK includes AndroidX Compose and Material 3 metadata, Navigation Compose, Hilt, Kotlin coroutines, Firebase components, ML Kit components, and FFmpegKit-related native components. This is evidence of packaged dependencies, not proof that every library is directly used by the app's own feature code.
+## Những nhóm tính năng / asset quan sát được
 
-## What remains
+- OCR: PaddleOCR và ML Kit.
+- Subtitle: `SubtitleForegroundService`.
+- TTS tiếng Việt: VieNeu/Kokoro, Piper/eSpeak NG assets.
+- Overlay: `BubbleService`, `CapturePermissionActivity`.
+- Database: `AppDatabase`.
+- Network: `GeminiWebClient`.
+- Native libraries gồm FFmpeg, PaddleOCR NCNN, ONNX Runtime, OpenCV, sherpa-onnx, llama và translate JNI.
 
-The two DEX files still need a DEX decompiler (for example JADX) and the compiled resources need an Android resource decoder (for example APKTool). Neither tool is installed in the current execution environment, and outbound package downloads are unavailable here. Therefore no Java/Kotlin source has yet been reconstructed, and no buildable Gradle project has been created.
+## Cảnh báo
 
-Do not treat this inventory as recovered source code. The next stage is decompilation and manifest/resource decoding, followed by manual reconstruction and an Android build/test pass.
+Không thay package `com.tieuhongtuyen.vtranslate`, Firebase configuration hoặc signing identity tùy tiện. Kiểm tra lại provider authorities, Firebase options, deeplinks, backup rules và LicenseManager trước mọi thay đổi. Chi tiết kế hoạch dựng lại nằm trong `docs/ANDROID_REBUILD_BASELINE.md`.
