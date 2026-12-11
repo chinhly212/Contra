@@ -16,9 +16,9 @@
 
 ## Kết quả kiểm tra tự động
 
-- GitHub Actions run: https://github.com/chinhly212/Contra/actions/runs/48813759219
+- GitHub Actions run: https://github.com/chinhly212/Contra/actions/runs/48815078436
 - Kết quả: **success**.
-- Các bước đã pass: xác minh certificate pin tạm trong workspace, xác minh cả hai fallback `trial_days_limit = 14`, cú pháp script recovery, Apktool build, kiểm tra package/version, zipalign, apksigner verify và upload artifact.
+- Các bước đã pass: xác minh certificate pin tạm trong workspace, xác minh cả hai fallback `trial_days_limit = 14`, kiểm tra cú pháp toàn bộ script shell recovery và Python, Apktool build, kiểm tra package/version, zipalign, apksigner verify và upload artifact.
 - Artifact: `ConTra-smali-test-apk`, khoảng 100,6 MB; hạn lưu đến 2026-12-18.
 - So sánh commit xác nhận sau lần build thành công, các commit tiếp theo chỉ sửa README/docs/recovery scripts; không thay đổi Smali/resources được dựng trong run đó.
 
