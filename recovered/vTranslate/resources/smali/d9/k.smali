@@ -604,7 +604,7 @@
     .line 267
     .line 268
     .line 269
-    const-wide/16 p5, 0x7
+    const-wide/16 p5, 0xe
 
     .line 270
     .line 271
