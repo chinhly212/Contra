@@ -53,3 +53,10 @@ A new signing key also cannot update an existing installation signed by a differ
 ## Current conclusion
 
 The recovered APK gives reliable packaging metadata and a substantial native-library inventory, but the repository is not yet a complete Gradle project. The immediate blockers are source/dependency reconstruction and the original signing-certificate integrity gate—not merely the absence of a keystore file.
+
+
+## Firebase configuration evidence
+
+The decoded resource strings contain the legacy Firebase project identifiers (project ID `vtranslate-ffe59`, storage bucket `vtranslate-ffe59.firebasestorage.app`, and matching sender/app identifiers). The tree does not contain a `google-services.json` file. This is evidence of the old APK's Firebase project, not proof that the old backend is still available or that a replacement project is configured.
+
+Do not paste the decoded API key into new source files or treat it as a server secret. Before rebuilding, decide whether to restore the legacy Firebase project configuration or migrate the relevant services; preserve the old license path until the migration is proven. Any Supabase service-role key and SePay webhook secret must remain server-side.
