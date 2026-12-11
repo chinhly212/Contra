@@ -2,6 +2,9 @@ name: Rebuild ConTra from Smali (test)
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - audit-fixes-14-day-trial
 
 permissions:
   contents: read
@@ -78,6 +81,23 @@ jobs:
           if check.count(new) != 1 or old in check:
               raise SystemExit("Certificate pin replacement verification failed")
           print("Updated one exact SHA-256 certificate pin; integrity check remains enabled.")
+          PY
+
+      - name: Verify whole-app trial fallback is 14 days
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          source = Path("recovered/vTranslate/resources/smali/d9/k.smali").read_text(encoding="utf-8")
+          marker = 'const-string p6, "trial_days_limit"'
+          if source.count(marker) != 1:
+              raise SystemExit("Expected exactly one trial_days_limit default declaration")
+          pos = source.index(marker)
+          preceding = source[max(0, pos - 700):pos]
+          if "const-wide/16 p5, 0xe" not in preceding:
+              raise SystemExit("trial_days_limit fallback is not set to 14 days")
+          print("Verified: trial_days_limit fallback = 14 days")
           PY
 
       - name: Rebuild APK from decoded Smali and resources
