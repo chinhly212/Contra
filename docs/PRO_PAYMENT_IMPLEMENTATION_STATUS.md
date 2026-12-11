@@ -10,7 +10,7 @@
 - Khi hết hạn, tài khoản trở về FREE; không xóa dữ liệu tài khoản hoặc mã thành viên cũ.
 
 ## Cấu hình nhận tiền (placeholder, chưa phải tài khoản thật)
-- Ngân hàng: BIDV (người dùng nhập "BVID"; cần xác nhận mã ngân hàng chính xác trước khi tạo QR thật).
+- Ngân hàng: BVID (đúng chuỗi người dùng cung cấp; mã ngân hàng chưa được xác minh nên chưa tạo QR thật).
 - Số tài khoản: __SET_BANK_ACCOUNT__
 - Chủ tài khoản: __SET_ACCOUNT_HOLDER__
 - Nội dung chuyển khoản: VTRANS {ACCOUNT_ID}
@@ -46,7 +46,7 @@
 - Security Advisor còn báo 5 bảng RLS chưa có policy (feature grants, giftcode redemptions, giftcodes, payment orders, promo redemptions); hiện chưa mở quyền client cho các bảng này.
 - Chưa tích hợp UI Compose, chưa cấu hình tài khoản nhận tiền, chưa kết nối SePay, chưa có APK mới.
 
-## Việc tiếp theo
+## Bổ sung backend đã thực hiện ngày 2026-12-11\n- Đã tạo RPC `public.settle_contra_payment_order(uuid, text, bigint)` để xử lý cộng hạn và đánh dấu đơn đã thanh toán trong cùng transaction PostgreSQL.\n- RPC khóa dòng order (`FOR UPDATE`), chỉ nhận order pending chưa hết hạn, đối chiếu số tiền cố định theo 7/30/90 ngày, và dùng `provider_transaction_id` để chống xử lý webhook lặp.\n- Khi entitlement đang PRO có hạn, cộng nối từ hạn hiện tại; nếu `pro_forever = true` thì giữ nguyên quyền vĩnh viễn.\n- Đã kiểm tra quyền thực thi: `anon=false`, `authenticated=false`, `service_role=true`. RPC này chỉ là tầng settlement nội bộ; chưa có webhook SePay xác thực nên chưa thể tự xác nhận giao dịch thật.\n\n## Việc tiếp theo
 1. Tạo và kiểm thử các Edge Functions create-order, payment-status, redeem-giftcode, sepay-webhook.
 2. Thêm cấu hình ngân hàng vào Supabase secrets/config, không hardcode trong APK.
 3. Khôi phục cấu trúc Android Gradle và tích hợp màn hình chọn gói/thanh toán vào giao diện Compose hiện có (không tự viết Java BottomSheet tách rời vì app gốc dùng Compose).
