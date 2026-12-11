@@ -148,3 +148,21 @@ Các key dưới đây chỉ là định danh kỹ thuật dự kiến, chưa ph
 - `voice_cloning`: tạo giọng từ mẫu âm thanh.
 
 Không bật bất kỳ feature gate nào chỉ dựa trên danh sách dự kiến này. Cần xác nhận điểm vào giao diện và các thao tác người dùng tương ứng trước khi áp dụng chính sách.
+
+## Chính sách phân cấp gói và mã khuyến mãi — đã thống nhất
+
+Quyết định sản phẩm ngày 2026-12-11:
+
+- Mỗi gói có một tập quyền tính năng riêng; không dùng một cờ PRO chung để mở mọi tính năng cho tất cả gói.
+- Gói 15.000đ/7 ngày là gói vào cửa: mở các chức năng cơ bản và một phần tính năng nâng cao; giữ khóa một số tính năng PRO quan trọng.
+- Gói 50.000đ/30 ngày mở rộng quyền lợi so với gói 15.000đ.
+- Gói 130.000đ/90 ngày có quyền lợi cao nhất trong các gói có thời hạn.
+- PRO vĩnh viễn cũ tiếp tục được bảo toàn và có toàn bộ quyền PRO.
+- Phần mô tả trong app phải thay đổi theo gói đang chọn, gồm giá, thời hạn, quyền lợi được mở và các tính năng vẫn bị khóa.
+- Gói dùng thử miễn phí 7 ngày là một cấp riêng; cho phép các chức năng cơ bản/ít quan trọng, không tự động mở những chức năng PRO quan trọng.
+- Admin có thể tạo mã tùy ý hoặc sinh tự động; chọn một/nhiều feature key, một gói, hoặc một gói FREE nâng cao; cấu hình thời hạn, số lượt đổi, giới hạn mỗi tài khoản, bật/tắt; xem trước rồi Lưu và Sao chép.
+- App chỉ nhập mã và yêu cầu backend đổi mã. Backend trả về quyền đã cấp; app không được tự quyết định quyền theo nội dung người dùng nhập.
+- Các quyền từ FREE, gói trả phí, mã khuyến mãi và PRO vĩnh viễn được hợp nhất. Hết hạn chỉ thu hồi nguồn quyền đã hết hạn.
+
+**Chưa chốt ánh xạ từng tính năng cụ thể vào từng gói.** Việc này phải hoàn tất bằng cách truy vết điểm vào UI và điểm gọi chức năng trong Smali/Java đã khôi phục. Không suy đoán feature gate từ tên thư viện hoặc engine; không khóa nhầm OCR/dịch/phụ đề/TTS.
+
