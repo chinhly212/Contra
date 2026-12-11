@@ -5,6 +5,25 @@ APK="${1:-}"
 TOOLS="$ROOT/.recovery-tools"
 OUT="$ROOT/recovered/vTranslate"
 mkdir -p "$TOOLS" "$OUT/.stages"
+APK_SHA256="$APK_SHA256"
+stage_is_current() {
+  local stage="$1" marker="$OUT/.stages/$stage.done" recorded
+  [[ -f "$marker" ]] || return 1
+  recorded="$(cat "$marker")"
+  if [[ -z "$recorded" ]]; then
+    echo "Legacy $stage marker has no APK fingerprint; rerunning this stage safely."
+    rm -f "$marker"
+    return 1
+  fi
+  if [[ "$recorded" != "$APK_SHA256" ]]; then
+    echo "ERROR: $stage output belongs to a different APK."
+    echo "Current APK SHA-256: $APK_SHA256"
+    echo "Recorded APK SHA-256: $recorded"
+    echo "Use a clean recovery checkout/output directory for another APK."
+    exit 8
+  fi
+  return 0
+}
 if [[ -z "$APK" || ! -f "$APK" ]]; then
   echo "Usage: bash recovery/recover-part1-jadx.sh /path/to/vTranslate_sign.apk"
   exit 2
@@ -28,7 +47,7 @@ if [[ ! -x "$JADX_HOME/bin/jadx" ]]; then
   unzip -oq "$ZIP" -d "$JADX_HOME"
   chmod +x "$JADX_HOME/bin/jadx"
 fi
-if [[ -f "$OUT/.stages/jadx.done" ]]; then
+if stage_is_current jadx; then
   echo "JADX already marked complete. Nothing to do."
   exit 0
 fi
@@ -37,7 +56,7 @@ echo "PART 1/2: decompiling DEX with JADX. Keep Termux in foreground."
 echo "Partial output is retained if the process is interrupted."
 export JAVA_OPTS="${JAVA_OPTS:--Xmx768m}"
 "$JADX_HOME/bin/jadx" --show-bad-code --deobf --threads-count 2 -d "$OUT/java" "$APK"
-touch "$OUT/.stages/jadx.done"
+printf '%s\n' "$APK_SHA256" > "$OUT/.stages/jadx.done"
 {
   echo "APK: $(basename "$APK")"
   echo "APK SHA256: $(sha256sum "$APK" | awk '{print $1}')"
