@@ -27,10 +27,10 @@ if [[ -z "$APK" || ! -f "$APK" ]]; then
   echo "Usage: bash recovery/recover-part1-jadx.sh /path/to/vTranslate_sign.apk"
   exit 2
 fi
-APK_SHA256="$(sha256sum "$APK" | awk '{print $1}')"
 for cmd in java curl unzip sha256sum awk find; do
-  command -v "$cmd" >/dev/null 2>&1 || { echo "Missing $cmd. Install with: pkg install openjdk-21 curl unzip coreutils git -y"; exit 3; }
+  command -v "$cmd" >/dev/null 2>&1 || { echo "Missing $cmd. Install with: pkg install openjdk-21 curl unzip coreutils -y"; exit 3; }
 done
+APK_SHA256="$(sha256sum "$APK" | awk '{print $1}')"
 
 VERSION="1.5.7"
 ZIP="$TOOLS/jadx-$VERSION.zip"
