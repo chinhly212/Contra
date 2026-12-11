@@ -76,5 +76,5 @@ Giới hạn:
 - Workflow này chỉ là APK test tái dựng từ Smali/resources, không phải Android Gradle build.
 - APK ký bằng khóa tạm không thể cài đè lên bản gốc đã ký bằng khóa khác; cần gỡ bản cũ hoặc cài song song với applicationId khác (nhưng đổi applicationId cần cấu hình lại).
 - Không dùng khóa tạm để phát hành cho người dùng.
-- Run `48813759219` trên nhánh `audit-fixes-14-day-trial` đã thành công; toàn bộ bước dựng Smali, kiểm tra mặc định 14 ngày, package/version, zipalign và xác minh chữ ký đều pass.
+- Run `48815078436` trên nhánh `audit-fixes-14-day-trial` đã thành công; cả hai fallback 14 ngày, cú pháp script recovery, dựng Smali, package/version, zipalign và xác minh chữ ký đều pass.
 - Artifact `ConTra-smali-test-apk` đã được tạo, dung lượng khoảng 100.6 MB, hết hạn 2026-12-18. Đây là APK test ký bằng khóa tạm, không phải bản phát hành và chưa được cài/kiểm thử runtime trên điện thoại.
