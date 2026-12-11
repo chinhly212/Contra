@@ -22,6 +22,8 @@ jobs:
 
       - name: Install Android build tools
         uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
 
       - name: Install Apktool 3.0.3
         shell: bash
