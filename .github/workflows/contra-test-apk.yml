@@ -1,0 +1,80 @@
+name: ConTra test APK (recovered Smali)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-test-apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - name: Checkout recovery branch
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Install Android build tools
+        uses: android-actions/setup-android@v3
+
+      - name: Download and verify Apktool 3.0.3
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fL --retry 3 https://github.com/iBotPeaches/Apktool/releases/download/v3.0.3/apktool_3.0.3.jar -o apktool.jar
+          echo "dbf930b076c6b9be08d57c449cacefc3bdd6b71ebd59b3066fc0e1f5b14f9423  apktool.jar" | sha256sum -c -
+          java -jar apktool.jar --version
+
+      - name: Install apksigner and zipalign
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdkmanager "build-tools;35.0.0"
+          echo "$ANDROID_HOME/build-tools/35.0.0" >> "$GITHUB_PATH"
+
+      - name: Create disposable test signing key and update integrity pin
+        shell: bash
+        run: |
+          set -euo pipefail
+          keytool -genkeypair -v -keystore contra-test.jks -storepass test-store-password -keypass test-key-password -alias contra-test -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=ConTra Temporary Test,O=ConTra,C=VN"
+          CERT_SHA256="$(keytool -exportcert -alias contra-test -keystore contra-test.jks -storepass test-store-password | openssl dgst -sha256 -binary | openssl base64 -A)"
+          python3 - "$CERT_SHA256" <<'PY'
+          import pathlib, sys
+          pin = "vrb5ZrwQ5d8pGl5fVmRMoIit4n6PV3Z6IYO7unJwzpQ="
+          replacement = sys.argv[1]
+          path = pathlib.Path("recovered/vTranslate/resources/smali/com/tieuhongtuyen/vtranslate/MainActivity.smali")
+          source = path.read_text()
+          count = source.count(pin)
+          if count != 1:
+              raise SystemExit(f"Expected exactly one original integrity pin, found {count}")
+          path.write_text(source.replace(pin, replacement))
+          print("Updated only the CI workspace integrity pin for this temporary test certificate.")
+          PY
+
+      - name: Rebuild recovered APK with Apktool
+        shell: bash
+        run: |
+          set -euo pipefail
+          java -Xmx5g -jar apktool.jar b recovered/vTranslate/resources -o ConTra-unsigned.apk
+
+      - name: Align and sign temporary test APK
+        shell: bash
+        run: |
+          set -euo pipefail
+          zipalign -f -p 4 ConTra-unsigned.apk ConTra-aligned.apk
+          apksigner sign --ks contra-test.jks --ks-key-alias contra-test --ks-pass pass:test-store-password --key-pass pass:test-key-password --out ConTra-test.apk ConTra-aligned.apk
+          apksigner verify --verbose --print-certs ConTra-test.apk
+
+      - name: Upload test APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: ConTra-test-apk-${{ github.run_number }}
+          path: ConTra-test.apk
+          if-no-files-found: error
+          retention-days: 7
