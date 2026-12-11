@@ -99,11 +99,12 @@ jobs:
               raise SystemExit("trial_days_limit fallback is not set to 14 days")
           print("Verified: LicenseManager Remote Config default = 14 days")
           listener = Path("recovered/vTranslate/resources/smali/com/google/android/gms/internal/measurement/t4.smali").read_text(encoding="utf-8")
-          if listener.count(marker) != 1:
+          listener_marker = 'const-string v1, "trial_days_limit"'
+          if listener.count(listener_marker) != 1:
               raise SystemExit("Expected exactly one listener trial_days_limit read")
-          pos = listener.index(marker)
-          preceding = listener[max(0, pos - 1000):pos + 1000]
-          if "const-wide/16 v1, 0xe" not in preceding:
+          pos = listener.index(listener_marker)
+          following = listener[pos:pos + 1000]
+          if "const-wide/16 v1, 0xe" not in following:
               raise SystemExit("Firebase listener fallback is not set to 14 days")
           print("Verified: Firebase listener fallback = 14 days")
           PY
