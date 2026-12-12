@@ -65,6 +65,10 @@ The following supporting components are confirmed in the recovered tree:
 5. Expose a small app-owned entitlement repository to TTS code. Fail closed for protected TTS operations, but never make app startup or FREE features depend on Supabase availability.
 6. Only then patch coroutine entry points/workers and run the existing Apktool test-build workflow.
 
+### Claim RPC security behavior verified in Supabase
+
+The current `public.claim_contra_account(text)` implementation derives the account identity from `auth.uid()`, hashes the submitted one-time token with SHA-256, requires an unclaimed and unexpired token, locks the matching claim row, rejects users/accounts already linked, inserts the authenticated user-to-account mapping, and marks the token claimed. Therefore the Android client should call this RPC only with the Supabase user's JWT and the token; it must not send an account ID or user ID. A successful claim returns `{ok:true, account_id:...}`; expected failures return stable error codes such as `INVALID_OR_EXPIRED_CLAIM`, `USER_ALREADY_LINKED`, or `ACCOUNT_ALREADY_LINKED`.
+
 ### Important boundary
 
 This trace confirms that the APK already has the network and encrypted-storage libraries needed for the bridge. It does **not** establish that the app has a Supabase project anon/publishable key configured for Android, nor does it provide an app-owned email/password UI, token refresh, claim flow, or entitlement repository. Those still require implementation and verification before TTS Smali changes.
