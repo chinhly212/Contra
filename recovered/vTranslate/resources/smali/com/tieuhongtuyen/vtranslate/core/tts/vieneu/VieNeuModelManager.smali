@@ -796,9 +796,6 @@
     const-string v4, "voice_model_download"
     invoke-static {p0, v4}, Lcom/tieuhongtuyen/vtranslate/pro/ContraProManager;->requireFeatureForOwner(Ljava/lang/Object;Ljava/lang/String;)V
 
-    const-string v4, "voice_model_download"
-    invoke-static {p0, v4}, Lcom/tieuhongtuyen/vtranslate/pro/ContraProManager;->requireFeatureForOwner(Ljava/lang/Object;Ljava/lang/String;)V
-
     instance-of v0, p3, Lcom/tieuhongtuyen/vtranslate/core/tts/vieneu/VieNeuModelManager$downloadCloningModel$1;
 
     .line 2
@@ -971,9 +968,6 @@
     .end annotation
 
     .line 1
-    const-string v4, "voice_model_download"
-    invoke-static {p0, v4}, Lcom/tieuhongtuyen/vtranslate/pro/ContraProManager;->requireFeatureForOwner(Ljava/lang/Object;Ljava/lang/String;)V
-
     const-string v4, "voice_model_download"
     invoke-static {p0, v4}, Lcom/tieuhongtuyen/vtranslate/pro/ContraProManager;->requireFeatureForOwner(Ljava/lang/Object;Ljava/lang/String;)V
 
@@ -1236,9 +1230,6 @@
     .end annotation
 
     .line 1
-    const-string v4, "voice_model_download"
-    invoke-static {p0, v4}, Lcom/tieuhongtuyen/vtranslate/pro/ContraProManager;->requireFeatureForOwner(Ljava/lang/Object;Ljava/lang/String;)V
-
     const-string v4, "voice_model_download"
     invoke-static {p0, v4}, Lcom/tieuhongtuyen/vtranslate/pro/ContraProManager;->requireFeatureForOwner(Ljava/lang/Object;Ljava/lang/String;)V
 
