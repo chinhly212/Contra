@@ -5730,6 +5730,9 @@
     .end annotation
 
     .line 1
+    const-string v9, "tts_vieneu"
+    invoke-static {p1, v9}, Lcom/tieuhongtuyen/vtranslate/pro/ContraProManager;->requireFeature(Landroid/content/Context;Ljava/lang/String;)V
+
     sget-object v0, Lef/h0;->a:Lmf/e;
 
     .line 2
