@@ -28,6 +28,9 @@ jobs:
         with:
           packages: platform-tools
 
+      - name: Compile entitlement DEX
+        run: bash android-integration/build-dex.sh
+
       - name: Install Apktool 3.0.3
         shell: bash
         run: |
