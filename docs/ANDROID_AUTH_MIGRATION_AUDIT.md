@@ -72,3 +72,22 @@ The current `public.claim_contra_account(text)` implementation derives the accou
 ### Important boundary
 
 This trace confirms that the APK already has the network and encrypted-storage libraries needed for the bridge. It does **not** establish that the app has a Supabase project anon/publishable key configured for Android, nor does it provide an app-owned email/password UI, token refresh, claim flow, or entitlement repository. Those still require implementation and verification before TTS Smali changes.
+### Supabase Android public client configuration — verified 2026-12-12
+
+The Supabase project is ACTIVE_HEALTHY. Its API URL is:
+
+`https://sfibzrpvfbvscbghbnjv.supabase.co`
+
+The project has an enabled modern publishable key (prefix `sb_publishable_`). This is a client-side public key, not a service-role credential. Android may send it in the `apikey` header for Auth, REST RPC, and Edge Function requests. Never embed `SUPABASE_SERVICE_ROLE_KEY`, database passwords, or Admin credentials in the APK.
+
+Verified endpoints for the Android bridge:
+
+- Password sign-in: `POST /auth/v1/token?grant_type=password`
+- Sign-up: `POST /auth/v1/signup`
+- Refresh: `POST /auth/v1/token?grant_type=refresh_token`
+- Claim old account: `POST /rest/v1/rpc/claim_contra_account` with `{"p_claim_token":"..."}`, authenticated user Bearer JWT, and no account/user ID.
+- Read entitlement: `POST /functions/v1/contra-my-entitlements`, authenticated user Bearer JWT, no body required.
+
+The public client key is intentionally not copied into this audit document; the app build should receive it through a repository variable or generated build configuration so it can be rotated without editing application logic.
+
+The recovered app's app-owned Smali package contains the launcher, TTS engines, model manager, and app startup, but no obvious named account/settings screen. UI insertion must be traced through the obfuscated Compose navigation before adding any launch button. Do not display an auth dialog on app startup, because that would block existing FREE users.
