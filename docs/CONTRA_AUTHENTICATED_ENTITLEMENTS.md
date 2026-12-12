@@ -57,3 +57,10 @@ Do not use a client-supplied member code, local PRO boolean, or embedded admin/s
 ## Current limitation
 
 This commit documents a deployed server endpoint. It does not claim that Supabase Auth has been added to the APK or that the APK already enforces PRO.
+
+
+## PRO_FOREVER database state — 2026-12-12
+
+The database now contains an active `PRO_FOREVER` plan with no duration and the feature keys `tts_vieneu`, `voice_cloning`, and `voice_model_download`. The old timed PRO plan records remain for historical compatibility but are inactive for new plan selection. The effective-features RPC maps `pro_forever=true` to `PRO_FOREVER`. The admin grant Edge Function is version 6 and writes `PRO_FOREVER` with no expiry.
+
+A transaction-scoped validation confirmed that the RPC returns the FREE feature set plus the three TTS PRO keys for a forever-PRO test entitlement; the temporary test row was rolled back. The Android APK still needs a real Supabase Auth session and TTS execution guards before it can consume these rights.
