@@ -168,12 +168,18 @@ jobs:
             --key-pass env:KEY_PASSWORD \
             --out "$RUNNER_TEMP/ConTra-test.apk" \
             "$RUNNER_TEMP/contra-aligned.apk"
-          "$BT/apksigner" verify --verbose --print-certs "$RUNNER_TEMP/ConTra-test.apk" | tee "$RUNNER_TEMP/signature-report.txt"
-          grep -F "Verified using v1 scheme (JAR signing): true" "$RUNNER_TEMP/signature-report.txt"
+          # Android 7+ installs using APK Signature Scheme v2; Android 9+ supports v3.
+          # V1/JAR signing is not required for the A50's Android 11 and may be false.
+          "$BT/apksigner" verify --verbose --print-certs --min-sdk-version 26 "$RUNNER_TEMP/ConTra-test.apk" | tee "$RUNNER_TEMP/signature-report.txt"
           grep -F "Verified using v2 scheme (APK Signature Scheme v2): true" "$RUNNER_TEMP/signature-report.txt"
           grep -F "Verified using v3 scheme (APK Signature Scheme v3): true" "$RUNNER_TEMP/signature-report.txt"
           EXPECTED_HEX="$(cat "$RUNNER_TEMP/test-cert-sha256-hex.txt")"
           grep -F "$EXPECTED_HEX" "$RUNNER_TEMP/signature-report.txt"
+          # Re-check the final signed APK, not only the unsigned intermediate.
+          zip -T "$RUNNER_TEMP/ConTra-test.apk"
+          "$BT/aapt" dump badging "$RUNNER_TEMP/ConTra-test.apk" | tee "$RUNNER_TEMP/signed-badging.txt"
+          grep -F "package: name='com.tieuhongtuyen.vtranslate'" "$RUNNER_TEMP/signed-badging.txt"
+          grep -F "sdkVersion:'26'" "$RUNNER_TEMP/signed-badging.txt"
 
       - name: Upload test APK and reports
         uses: actions/upload-artifact@v4
@@ -183,6 +189,7 @@ jobs:
             ${{ runner.temp }}/ConTra-test.apk
             ${{ runner.temp }}/signature-report.txt
             ${{ runner.temp }}/badging.txt
+            ${{ runner.temp }}/signed-badging.txt
             ${{ runner.temp }}/test-cert-sha256.txt
             ${{ runner.temp }}/test-cert-sha256-hex.txt
           if-no-files-found: error
