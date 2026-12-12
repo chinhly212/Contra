@@ -156,7 +156,12 @@ jobs:
           set -euo pipefail
           BT="$ANDROID_HOME/build-tools/35.0.0"
           "$BT/zipalign" -f -p 4 "$RUNNER_TEMP/contra-unsigned.apk" "$RUNNER_TEMP/contra-aligned.apk"
+          "$BT/zipalign" -c -v 4 "$RUNNER_TEMP/contra-aligned.apk"
           "$BT/apksigner" sign \
+            --v1-signing-enabled true \
+            --v2-signing-enabled true \
+            --v3-signing-enabled true \
+            --v4-signing-enabled false \
             --ks "$RUNNER_TEMP/contra-test.jks" \
             --ks-key-alias "$KEY_ALIAS" \
             --ks-pass env:KEYSTORE_PASSWORD \
@@ -164,6 +169,9 @@ jobs:
             --out "$RUNNER_TEMP/ConTra-test.apk" \
             "$RUNNER_TEMP/contra-aligned.apk"
           "$BT/apksigner" verify --verbose --print-certs "$RUNNER_TEMP/ConTra-test.apk" | tee "$RUNNER_TEMP/signature-report.txt"
+          grep -F "Verified using v1 scheme (JAR signing): true" "$RUNNER_TEMP/signature-report.txt"
+          grep -F "Verified using v2 scheme (APK Signature Scheme v2): true" "$RUNNER_TEMP/signature-report.txt"
+          grep -F "Verified using v3 scheme (APK Signature Scheme v3): true" "$RUNNER_TEMP/signature-report.txt"
           EXPECTED_HEX="$(cat "$RUNNER_TEMP/test-cert-sha256-hex.txt")"
           grep -F "$EXPECTED_HEX" "$RUNNER_TEMP/signature-report.txt"
 
