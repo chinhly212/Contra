@@ -15,7 +15,7 @@ Repository này lưu bản APK Android đã giải nén/khôi phục để tiế
 - [ ] Tích hợp liên kết tài khoản, mua PRO và giftcode vào giao diện.
 - [ ] Build, cài đặt và kiểm thử APK trên thiết bị.
 
-**Quan trọng:** repo hiện vẫn chưa phải Android project build được. Cây Git có khoảng 9,723 tệp Java decompile và 11,173 tệp Smali, nhưng không có `settings.gradle`, `build.gradle`, Gradle wrapper hoặc `google-services.json`. Vì vậy chưa thể build APK chỉ bằng cách chạy Gradle trong repo này.
+**Lưu ý về build:** repo hiện chưa phải Android Gradle project hoàn chỉnh: không có `settings.gradle`, `build.gradle` hoặc Gradle wrapper. Tuy vậy, repo đã có workflow thử nghiệm `.github/workflows/rebuild-smali-apk.yml` dùng Apktool 3.0.3 để dựng APK trực tiếp từ Smali/resources, sau đó ký bằng khóa test tạm thời và kiểm tra package/chữ ký. Workflow này có thể tạo APK thử nghiệm; nó không thay thế việc khôi phục Gradle project và không phải bản PRO đã tích hợp Supabase. Cây Git có khoảng 9,723 tệp Java decompile và 11,173 tệp Smali.
 
 ## Thông tin APK gốc đã xác minh
 
