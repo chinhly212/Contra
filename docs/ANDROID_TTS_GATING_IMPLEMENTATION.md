@@ -141,3 +141,14 @@ This means a future small entitlement HTTP client can reuse the already bundled 
 5. Do not modify TTS coroutine workers until the authenticated entitlement repository can return verified, user-scoped feature keys and fail closed.
 
 The following are confirmed by source inspection: generated DI graph, existing OkHttp provider, TTS dependency providers, and the legacy Firebase startup. A Supabase Auth client/session, Retrofit client, and existing entitlement repository have not been verified in the recovered APK. This is a source-audit result, not proof that no such code exists in any uninspected binary-only component.
+
+
+## PRO_FOREVER database migration — 2026-12-12
+
+- Added the `PRO_FOREVER` plan with no duration and the three existing TTS PRO feature keys.
+- Updated the plan-code check constraints on `contra_plans`, `contra_plan_features`, and `contra_entitlements` to accept `PRO_FOREVER`.
+- Disabled new selection of the legacy timed PRO plans (`PRO_7D`, `PRO_30D`, `PRO_90D`) while retaining their records and feature mappings for historical entitlements.
+- Updated `get_contra_effective_features` so `pro_forever=true` resolves through `PRO_FOREVER`.
+- Updated `contra-admin-grant-pro` to store `plan_code='PRO_FOREVER'`, `pro_forever=true`, and `expires_at=null` (Edge Function version 6).
+- A transaction-scoped test account confirmed the RPC returns all FREE feature keys plus exactly the three TTS PRO keys; the test row was rolled back.
+- Android Auth/session and Smali enforcement are still not implemented. This migration does not claim the APK is already PRO-enabled.
