@@ -1810,6 +1810,9 @@
     const-string v4, "voice_cloning"
     invoke-static {p0, v4}, Lcom/tieuhongtuyen/vtranslate/pro/ContraProManager;->requireFeatureForOwner(Ljava/lang/Object;Ljava/lang/String;)V
 
+    const-string v4, "voice_cloning"
+    invoke-static {p0, v4}, Lcom/tieuhongtuyen/vtranslate/pro/ContraProManager;->requireFeatureForOwner(Ljava/lang/Object;Ljava/lang/String;)V
+
     instance-of v0, p3, Lcom/tieuhongtuyen/vtranslate/core/tts/vieneu/clone/VieNeuVoiceCloner$cloneVoiceFromUri$1;
 
     .line 2
