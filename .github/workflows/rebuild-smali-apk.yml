@@ -132,6 +132,9 @@ jobs:
             -o "$RUNNER_TEMP/contra-unsigned.apk"
           test -s "$RUNNER_TEMP/contra-unsigned.apk"
 
+      - name: Package entitlement DEX
+        run: bash android-integration/insert-dex.sh
+
       - name: Check package identity
         shell: bash
         run: |
