@@ -37,6 +37,26 @@ public final class ContraProManager {
         void onResult(boolean success, String message);
     }
 
+    public static void requireFeature(android.content.Context context, String featureKey) {
+        if (context == null || !hasFeature(context, featureKey)) {
+            throw new SecurityException("Tính năng này yêu cầu gói PRO (" + featureKey + "). Hãy liên kết tài khoản và đồng bộ quyền.");
+        }
+    }
+
+    public static void requireFeatureForOwner(Object owner, String featureKey) {
+        try {
+            java.lang.reflect.Field field = owner.getClass().getDeclaredField("context");
+            field.setAccessible(true);
+            Object value = field.get(owner);
+            if (!(value instanceof android.content.Context)) throw new SecurityException("Không xác định được ngữ cảnh ứng dụng.");
+            requireFeature((android.content.Context) value, featureKey);
+        } catch (SecurityException e) {
+            throw e;
+        } catch (Exception e) {
+            throw new SecurityException("Không thể xác minh quyền PRO.", e);
+        }
+    }
+
     private ContraProManager() {}
 
     public static void refreshAsync(Context context, Callback callback) {
@@ -58,9 +78,11 @@ public final class ContraProManager {
                 String access = session.getString("access_token");
                 JSONObject body = new JSONObject();
                 body.put("p_claim_token", claimToken.trim());
-                request("POST", BASE + "/rest/v1/rpc/claim_contra_account", body.toString(), access);
-                if (!fetchEntitlements(app, access)) throw new Exception("Liên kết thành công nhưng chưa tải được quyền.");
+                JSONObject claim = request("POST", BASE + "/rest/v1/rpc/claim_contra_account", body.toString(), access);
+                if (!claim.optBoolean("ok", false)) throw new Exception("Mã liên kết không hợp lệ hoặc đã được sử dụng: " + claim.optString("code", "CLAIM_FAILED"));
                 put(app, "linked", "true");
+                put(app, "account_id", claim.optString("account_id", ""));
+                if (!fetchEntitlements(app, access)) throw new Exception("Đã liên kết; quyền sẽ được đồng bộ lại khi có mạng.");
                 ok = true;
                 message = "Đã liên kết tài khoản và đồng bộ quyền.";
             } catch (Exception e) {
