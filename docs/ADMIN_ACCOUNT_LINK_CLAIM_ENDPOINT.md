@@ -1,6 +1,6 @@
 # ConTra — Admin account-link claim endpoint
 
-Updated: 2026-12-11
+Updated: 2026-12-12
 
 ## Deployment
 
@@ -56,6 +56,8 @@ The underlying database function stores only a SHA-256 hash. The claim can be re
 
 ## Current app status
 
-The Admin Android login panel is still deferred for testing, so the endpoint is deployed but not yet wired into the Admin UI. The recovered ConTra APK also does not yet contain Supabase Auth or TTS entitlement enforcement.
+The Admin web panel now has a one-time account-link action in the account result card. It calls `contra-admin-create-account-claim` with a 30-minute TTL, displays the returned token and expiry, and provides a copy action. The UI requires a second confirmation warning that the operator must already have verified legacy ownership. The endpoint itself remains protected by Supabase Admin role. The Admin web deployment is triggered by the latest commit and must be checked in GitHub Actions before considering the live page updated.
+
+The Admin login panel is still available in the web UI, but an Admin account with server-controlled `app_metadata.role=admin` is required. The recovered ConTra APK also does not yet contain Supabase Auth or TTS entitlement enforcement.
 
 The product rule remains four main functions: video editor, screen translation, and video downloader are FREE; Text To Speech is PRO. The only PRO keys are `tts_vieneu`, `voice_cloning`, and `voice_model_download`.
