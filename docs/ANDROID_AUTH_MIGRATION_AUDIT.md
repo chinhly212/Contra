@@ -44,3 +44,27 @@ These are Kotlin coroutine entry points. A correct gate must preserve the corout
 - No new PRO-enforced APK has been built or tested.
 
 Do not add a fake local PRO flag, accept a client-supplied account ID, or embed a service-role/admin secret in the APK.
+
+
+## Additional implementation trace — 2026-12-12
+
+The following supporting components are confirmed in the recovered tree:
+
+- `AndroidManifest.xml` already declares `android.permission.INTERNET` and `ACCESS_NETWORK_STATE`. No new network permission is required for Supabase HTTPS requests.
+- The APK already contains OkHttp (`okhttp3.OkHttpClient`) and the generated provider in `p315w8/C8643e.java` creates a shared client with 120-second connect/read/write timeouts. The client can be reused for Supabase Auth and entitlement requests.
+- AndroidX Security Crypto is bundled, including `EncryptedSharedPreferences` and `MasterKey`. This provides an existing encrypted-storage implementation for refresh/access tokens; it is not yet wired to a Supabase session.
+- `MainActivity` is the launcher activity and its recovered Smali includes the legacy `memberCode` flow and the original certificate pin. It must not be replaced or weakened as part of the new Supabase sign-in.
+- The app's existing dependency graph constructs TTS components from `C8643e`/`C8644f`. A future entitlement bridge can be added as a separate dependency; it should not be injected by modifying `LicenseManager` or using the legacy member-code field as an identity assertion.
+
+### Concrete Android-side integration order
+
+1. Add an independent Supabase account screen (email/password sign-in and sign-up) while leaving the current member-code/license screen and Firebase state untouched.
+2. Persist Supabase access/refresh tokens in `EncryptedSharedPreferences`; refresh expired access tokens using Supabase Auth, and clear the session on explicit Supabase logout.
+3. Add a one-time claim-token input. Submit the token as the authenticated user's `Authorization: Bearer <access_token>` request to `POST /rest/v1/rpc/claim_contra_account`. Do not submit a member/account ID from the client.
+4. After successful claim, call `POST /functions/v1/contra-my-entitlements` with the same access token. Parse only the three allowlisted feature keys.
+5. Expose a small app-owned entitlement repository to TTS code. Fail closed for protected TTS operations, but never make app startup or FREE features depend on Supabase availability.
+6. Only then patch coroutine entry points/workers and run the existing Apktool test-build workflow.
+
+### Important boundary
+
+This trace confirms that the APK already has the network and encrypted-storage libraries needed for the bridge. It does **not** establish that the app has a Supabase project anon/publishable key configured for Android, nor does it provide an app-owned email/password UI, token refresh, claim flow, or entitlement repository. Those still require implementation and verification before TTS Smali changes.
