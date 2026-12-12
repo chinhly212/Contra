@@ -16,6 +16,7 @@ doNotCompress:
 - jpg
 - mp3
 - png
+- so
 - assets/dexopt/baseline.prof
 - assets/dexopt/baseline.profm
 - assets/mlkit-google-ocr-models/gocr/gocr_models/line_recognition_legacy_mobile/tflite_langid.tflite
