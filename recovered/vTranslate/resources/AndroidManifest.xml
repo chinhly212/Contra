@@ -34,6 +34,7 @@
         <uses-native-library android:name="libOpenCL-pixel.so" android:required="false"/>
         <uses-native-library android:name="libGLES_mali.so" android:required="false"/>
         <activity android:exported="false" android:name="com.tieuhongtuyen.vtranslate.pro.ContraAccessActivity" android:label="Liên kết ConTra" android:theme="@android:style/Theme.Material.Light.NoActionBar" />
+        <activity android:exported="false" android:name="com.tieuhongtuyen.vtranslate.pro.ContraAccessActivity" android:label="Liên kết ConTra" android:theme="@android:style/Theme.Material.Light.NoActionBar" />
         <activity android:exported="true" android:name="com.tieuhongtuyen.vtranslate.MainActivity" android:screenOrientation="portrait" android:theme="@style/Theme.vTranslate" android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN"/>
