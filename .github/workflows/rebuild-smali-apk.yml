@@ -103,30 +103,31 @@ jobs:
           print("Updated one exact SHA-256 certificate pin; integrity check remains enabled.")
           PY
 
-      - name: Verify whole-app trial fallback is 14 days
+      - name: Verify whole-app trial mechanism is removed
         shell: bash
         run: |
           set -euo pipefail
           python3 - <<'PY'
           from pathlib import Path
-          source = Path("recovered/vTranslate/resources/smali/d9/k.smali").read_text(encoding="utf-8")
-          marker = 'const-string p6, "trial_days_limit"'
-          if source.count(marker) != 1:
-              raise SystemExit("Expected exactly one trial_days_limit default declaration")
-          pos = source.index(marker)
-          preceding = source[max(0, pos - 700):pos]
-          if "const-wide/16 p5, 0xe" not in preceding:
-              raise SystemExit("trial_days_limit fallback is not set to 14 days")
-          print("Verified: LicenseManager Remote Config default = 14 days")
+          manager = Path("recovered/vTranslate/resources/smali/d9/k.smali").read_text(encoding="utf-8")
           listener = Path("recovered/vTranslate/resources/smali/com/google/android/gms/internal/measurement/t4.smali").read_text(encoding="utf-8")
-          listener_marker = 'const-string v1, "trial_days_limit"'
-          if listener.count(listener_marker) != 1:
-              raise SystemExit("Expected exactly one listener trial_days_limit read")
-          pos = listener.index(listener_marker)
-          following = listener[pos:pos + 1000]
-          if "const-wide/16 v1, 0xe" not in following:
-              raise SystemExit("Firebase listener fallback is not set to 14 days")
-          print("Verified: Firebase listener fallback = 14 days")
+          if "trial_days_limit" in manager or "trial_days_limit" in listener:
+              raise SystemExit("Legacy trial_days_limit logic remains")
+          method_start = manager.index(".method public static final b(")
+          method_end = manager.index(".end method", method_start)
+          numeric = manager[method_start:method_end]
+          if "const-wide/16 v2, -0x1" not in numeric or "Lfa/w2;->e(J)V" not in numeric:
+              raise SystemExit("Legacy numeric expiry is not converted to permanent cache state")
+          if "Ljava/lang/Boolean;->TRUE:Ljava/lang/Boolean;" not in numeric:
+              raise SystemExit("Permanent activation state is missing")
+          if "Ljava/lang/Boolean;->FALSE:Ljava/lang/Boolean;" not in numeric:
+              raise SystemExit("Explicit remote revocation handling must remain")
+          if "HMAC MISMATCH" not in manager or "Anti-Cheat" not in manager:
+              raise SystemExit("Secure cache / clock integrity checks were unexpectedly removed")
+          if not ("sget-object v0, Ljava/lang/Boolean;->TRUE:Ljava/lang/Boolean;" in listener and
+                  "DatabaseReference;->setValue(Ljava/lang/Object;)Lv6/h;" in listener):
+              raise SystemExit("First-run access is not written as a permanent Boolean license")
+          print("Verified: no trial-day config, first-run permanent access, legacy expiry migration, and integrity checks retained.")
           PY
 
       - name: Check recovery script syntax
