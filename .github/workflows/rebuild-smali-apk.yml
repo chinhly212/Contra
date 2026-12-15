@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - audit-fixes-14-day-trial
+      - phase2-remove-startup-access-page
 
 permissions:
   contents: read
@@ -30,6 +31,22 @@ jobs:
 
       - name: Compile entitlement DEX
         run: bash android-integration/build-dex.sh
+
+      - name: Verify legacy startup access screen is retired
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          source = Path("android-integration/src/com/tieuhongtuyen/vtranslate/pro/ContraAccessActivity.java").read_text(encoding="utf-8")
+          if "activity.startActivity(new Intent(activity, ContraAccessActivity.class))" in source:
+              raise SystemExit("Legacy startup access screen is still launched")
+          if "ContraProManager.refreshAsync(activity, null)" not in source:
+              raise SystemExit("Background entitlement refresh was not preserved")
+          if "finish();" not in source or "setContentView(" in source:
+              raise SystemExit("Legacy access Activity must close without rendering an unlock page")
+          print("Verified: no startup unlock/link screen; background entitlement refresh remains.")
+          PY
 
       - name: Install Apktool 3.0.3
         shell: bash
