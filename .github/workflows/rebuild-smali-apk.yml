@@ -113,6 +113,11 @@ jobs:
           listener = Path("recovered/vTranslate/resources/smali/com/google/android/gms/internal/measurement/t4.smali").read_text(encoding="utf-8")
           if "trial_days_limit" in manager or "trial_days_limit" in listener:
               raise SystemExit("Legacy trial_days_limit logic remains")
+          kill_switch = Path("recovered/vTranslate/resources/smali/d9/f.smali").read_text(encoding="utf-8")
+          if "is_app_enabled" in manager or "is_app_enabled" in kill_switch or "getBoolean" in kill_switch:
+              raise SystemExit("Remote whole-app lock switch remains active")
+          if "m2;->v(ZLhf/x0;Ljava/lang/Object;)V" not in kill_switch:
+              raise SystemExit("App lock state is not explicitly kept disabled")
           method_start = manager.index(".method public static final b(")
           method_end = manager.index(".end method", method_start)
           numeric = manager[method_start:method_end]
