@@ -587,23 +587,6 @@
     .line 258
     .line 259
     .line 260
-    sget-object p3, Ljava/lang/Boolean;->TRUE:Ljava/lang/Boolean;
-
-    .line 261
-    .line 262
-    new-instance p4, Lsb/j;
-
-    .line 263
-    .line 264
-    const-string p5, "is_app_enabled"
-
-    .line 265
-    .line 266
-    invoke-direct {p4, p5, p3}, Lsb/j;-><init>(Ljava/lang/Object;Ljava/lang/Object;)V
-
-    .line 267
-    .line 268
-    .line 269
     new-instance p3, Lsb/j;
 
     .line 283
@@ -621,7 +604,7 @@
     .line 289
     .line 290
     .line 291
-    filled-new-array {p4, p3}, [Lsb/j;
+    filled-new-array {p3}, [Lsb/j;
 
     .line 292
     .line 293
