@@ -604,31 +604,6 @@
     .line 267
     .line 268
     .line 269
-    const-wide/16 p5, 0xe
-
-    .line 270
-    .line 271
-    invoke-static {p5, p6}, Ljava/lang/Long;->valueOf(J)Ljava/lang/Long;
-
-    .line 272
-    .line 273
-    .line 274
-    move-result-object p3
-
-    .line 275
-    new-instance p5, Lsb/j;
-
-    .line 276
-    .line 277
-    const-string p6, "trial_days_limit"
-
-    .line 278
-    .line 279
-    invoke-direct {p5, p6, p3}, Lsb/j;-><init>(Ljava/lang/Object;Ljava/lang/Object;)V
-
-    .line 280
-    .line 281
-    .line 282
     new-instance p3, Lsb/j;
 
     .line 283
@@ -646,7 +621,7 @@
     .line 289
     .line 290
     .line 291
-    filled-new-array {p4, p5, p3}, [Lsb/j;
+    filled-new-array {p4, p3}, [Lsb/j;
 
     .line 292
     .line 293
@@ -2092,130 +2067,22 @@
     :cond_a
     instance-of v2, v3, Ljava/lang/Number;
 
-    .line 293
-    .line 294
     if-eqz v2, :cond_c
 
-    .line 295
-    .line 296
-    check-cast v3, Ljava/lang/Number;
+    const-wide/16 v2, -0x1
 
-    .line 297
-    .line 298
-    invoke-virtual {v3}, Ljava/lang/Number;->longValue()J
-
-    .line 299
-    .line 300
-    .line 301
-    move-result-wide v2
-
-    .line 302
     invoke-virtual {v0, v2, v3}, Lfa/w2;->e(J)V
 
-    .line 303
-    .line 304
-    .line 305
-    cmp-long v0, v9, v2
+    sget-object v2, Ljava/lang/Boolean;->TRUE:Ljava/lang/Boolean;
 
-    .line 306
-    .line 307
-    if-gez v0, :cond_b
+    invoke-virtual {p0}, Ljava/lang/Object;->getClass()V
 
-    .line 308
-    .line 309
-    sget-object v0, Ljava/lang/Boolean;->TRUE:Ljava/lang/Boolean;
+    invoke-virtual {p0, v8, v2}, Lhf/x0;->g(Ljava/lang/Object;Ljava/lang/Object;)Z
 
-    .line 310
-    .line 311
-    invoke-virtual {p0}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
+    invoke-virtual {v1, v8}, Lhf/x0;->f(Ljava/lang/Object;)V
 
-    .line 312
-    .line 313
-    .line 314
-    invoke-virtual {p0, v8, v0}, Lhf/x0;->g(Ljava/lang/Object;Ljava/lang/Object;)Z
-
-    .line 315
-    .line 316
-    .line 317
-    sub-long/2addr v2, v9
-
-    .line 318
-    const p0, 0x5265c00
-
-    .line 319
-    .line 320
-    .line 321
-    int-to-long v9, p0
-
-    .line 322
-    div-long/2addr v2, v9
-
-    .line 323
-    long-to-int p0, v2
-
-    .line 324
-    add-int/2addr p0, v6
-
-    .line 325
-    new-instance v0, Ljava/lang/Integer;
-
-    .line 326
-    .line 327
-    invoke-direct {v0, p0}, Ljava/lang/Integer;-><init>(I)V
-
-    .line 328
-    .line 329
-    .line 330
-    invoke-virtual {v1}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
-
-    .line 331
-    .line 332
-    .line 333
-    invoke-virtual {v1, v8, v0}, Lhf/x0;->g(Ljava/lang/Object;Ljava/lang/Object;)Z
-
-    .line 334
-    .line 335
-    .line 336
     return-object v5
 
-    .line 337
-    :cond_b
-    sget-object v0, Ljava/lang/Boolean;->FALSE:Ljava/lang/Boolean;
-
-    .line 338
-    .line 339
-    invoke-virtual {p0}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
-
-    .line 340
-    .line 341
-    .line 342
-    invoke-virtual {p0, v8, v0}, Lhf/x0;->g(Ljava/lang/Object;Ljava/lang/Object;)Z
-
-    .line 343
-    .line 344
-    .line 345
-    new-instance p0, Ljava/lang/Integer;
-
-    .line 346
-    .line 347
-    invoke-direct {p0, v7}, Ljava/lang/Integer;-><init>(I)V
-
-    .line 348
-    .line 349
-    .line 350
-    invoke-virtual {v1}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
-
-    .line 351
-    .line 352
-    .line 353
-    invoke-virtual {v1, v8, p0}, Lhf/x0;->g(Ljava/lang/Object;Ljava/lang/Object;)Z
-
-    .line 354
-    .line 355
-    .line 356
-    return-object v5
-
-    .line 357
     :cond_c
     sget-object v0, Ljava/lang/Boolean;->FALSE:Ljava/lang/Boolean;
 
