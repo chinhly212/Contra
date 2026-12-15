@@ -33,67 +33,25 @@
 .method public onComplete(Lv6/h;)V
     .locals 2
 
-    .line 1
-    const-string v0, "it"
-
-    .line 2
-    .line 3
-    invoke-static {p1, v0}, Lkotlin/jvm/internal/q;->f(Ljava/lang/Object;Ljava/lang/String;)V
-
-    .line 4
-    .line 5
-    .line 6
     invoke-virtual {p1}, Lv6/h;->j()Z
 
-    .line 7
-    .line 8
-    .line 9
     move-result p1
 
-    .line 10
     if-eqz p1, :cond_0
 
-    .line 11
-    .line 12
     iget-object p1, p0, Ld9/f;->p:Ld9/k;
 
-    .line 13
-    .line 14
     iget-object v0, p1, Ld9/k;->n:Lhf/x0;
 
-    .line 15
-    .line 16
-    iget-object p1, p1, Ld9/k;->i:Lcom/google/firebase/remoteconfig/FirebaseRemoteConfig;
+    const/4 p1, 0x0
 
-    .line 17
-    .line 18
-    const-string v1, "is_app_enabled"
-
-    .line 19
-    .line 20
-    invoke-virtual {p1, v1}, Lcom/google/firebase/remoteconfig/FirebaseRemoteConfig;->getBoolean(Ljava/lang/String;)Z
-
-    .line 21
-    .line 22
-    .line 23
-    move-result p1
-
-    .line 24
-    xor-int/lit8 p1, p1, 0x1
-
-    .line 25
-    .line 26
     const/4 v1, 0x0
 
-    .line 27
     invoke-static {p1, v0, v1}, Lcom/google/android/gms/internal/measurement/m2;->v(ZLhf/x0;Ljava/lang/Object;)V
 
-    .line 28
-    .line 29
-    .line 30
     :cond_0
     return-void
-.end method
+
 
 .method public onFailure(Ljava/lang/Exception;)V
     .locals 3
