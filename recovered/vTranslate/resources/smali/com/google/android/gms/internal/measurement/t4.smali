@@ -15497,139 +15497,24 @@
 
     .line 208
     .line 209
-    const-string v1, "trial_days_limit"
-
-    .line 210
-    .line 211
-    invoke-virtual {p1, v1}, Lcom/google/firebase/remoteconfig/FirebaseRemoteConfig;->getLong(Ljava/lang/String;)J
-
-    .line 212
-    .line 213
-    .line 214
-    move-result-wide v1
-
-    .line 215
-    invoke-static {v1, v2}, Ljava/lang/Long;->valueOf(J)Ljava/lang/Long;
-
-    .line 216
-    .line 217
-    .line 218
-    move-result-object p1
-
-    .line 219
-    const-wide/16 v9, 0x0
-
-    .line 220
-    .line 221
-    cmp-long v1, v1, v9
-
-    .line 222
-    .line 223
-    if-lez v1, :cond_9
-
-    .line 224
-    .line 225
-    move-object v3, p1
-
-    .line 226
-    :cond_9
-    if-eqz v3, :cond_a
-
-    .line 227
-    .line 228
-    invoke-virtual {v3}, Ljava/lang/Long;->longValue()J
-
-    .line 229
-    .line 230
-    .line 231
-    move-result-wide v1
-
-    .line 232
-    goto :goto_3
-
-    .line 233
-    :cond_a
-    const-wide/16 v1, 0xe
-
-    .line 234
-    .line 235
-    :goto_3
-    const/16 p1, 0x18
-
-    .line 236
-    .line 237
-    int-to-long v3, p1
-
-    .line 238
-    mul-long/2addr v1, v3
-
-    .line 239
-    const/16 p1, 0x3c
-
-    .line 240
-    .line 241
-    int-to-long v3, p1
-
-    .line 242
-    mul-long/2addr v1, v3
-
-    .line 243
-    mul-long/2addr v1, v3
-
-    .line 244
-    const/16 p1, 0x3e8
-
-    .line 245
-    .line 246
-    int-to-long v3, p1
-
-    .line 247
-    mul-long/2addr v1, v3
-
-    .line 248
-    add-long/2addr v1, v7
-
-    .line 249
     iget-object p1, v5, Ld9/k;->h:Lcom/google/firebase/database/DatabaseReference;
 
-    .line 250
-    .line 251
     sget-object v3, Lcom/tieuhongtuyen/vtranslate/core/security/string/ObfuscatedStrings;->INSTANCE:Lcom/tieuhongtuyen/vtranslate/core/security/string/ObfuscatedStrings;
 
-    .line 252
-    .line 253
     invoke-virtual {v3}, Lcom/tieuhongtuyen/vtranslate/core/security/string/ObfuscatedStrings;->getNodeLicenses()Ljava/lang/String;
 
-    .line 254
-    .line 255
-    .line 256
     move-result-object v3
 
-    .line 257
     invoke-virtual {p1, v3}, Lcom/google/firebase/database/DatabaseReference;->child(Ljava/lang/String;)Lcom/google/firebase/database/DatabaseReference;
 
-    .line 258
-    .line 259
-    .line 260
     move-result-object p1
 
-    .line 261
     invoke-virtual {p1, v0}, Lcom/google/firebase/database/DatabaseReference;->child(Ljava/lang/String;)Lcom/google/firebase/database/DatabaseReference;
 
-    .line 262
-    .line 263
-    .line 264
     move-result-object p1
 
-    .line 265
-    invoke-static {v1, v2}, Ljava/lang/Long;->valueOf(J)Ljava/lang/Long;
+    sget-object v0, Ljava/lang/Boolean;->TRUE:Ljava/lang/Boolean;
 
-    .line 266
-    .line 267
-    .line 268
-    move-result-object v0
-
-    .line 269
     invoke-virtual {p1, v0}, Lcom/google/firebase/database/DatabaseReference;->setValue(Ljava/lang/Object;)Lv6/h;
 
     .line 270
