@@ -1,5 +1,6 @@
 name: Publish ConTra Web Preview
 
+# Deploy the lightweight browser preview; no Android APK build is required.
 on:
   push:
     branches:
