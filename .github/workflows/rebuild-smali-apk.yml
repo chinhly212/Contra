@@ -6,6 +6,10 @@ on:
     branches:
       - audit-fixes-14-day-trial
       - phase2-remove-startup-access-page
+    paths:
+      - "recovered/**"
+      - "android-integration/**"
+      - ".github/workflows/rebuild-smali-apk.yml"
 
 permissions:
   contents: read
