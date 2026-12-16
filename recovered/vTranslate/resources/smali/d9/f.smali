@@ -52,6 +52,7 @@
     :cond_0
     return-void
 
+.end method
 
 .method public onFailure(Ljava/lang/Exception;)V
     .locals 3
