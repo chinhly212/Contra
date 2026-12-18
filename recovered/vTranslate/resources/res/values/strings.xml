@@ -113,9 +113,10 @@
     <string name="exo_track_surround_7_point_1">7.1 surround sound</string>
     <string name="exo_track_unknown">Unknown</string>
     <string name="exo_track_unknown_name">Unknown (%1$s)</string>
-    <string name="gcm_defaultSenderId">275373683662</string>
-    <string name="google_api_key">AIzaSyAkaZhHjEo7vcybdYyK-Dxt75fAzIqLf2E</string>
-    <string name="google_app_id">1:275373683662:android:dc7f8614d99c916014719f</string>
+    <string name="gcm_defaultSenderId">199377627077</string>
+    <string name="firebase_database_url">https://contra-a8809-default-rtdb.asia-southeast1.firebasedatabase.app</string>
+    <string name="google_api_key">AIzaSyAUqzKVR_TVDC2f_ATSpuH8b2iKrU0bK-k</string>
+    <string name="google_app_id">1:199377627077:android:48a90cb35b90b3f45c0dac</string>
     <string name="google_crash_reporting_api_key">AIzaSyAkaZhHjEo7vcybdYyK-Dxt75fAzIqLf2E</string>
     <string name="google_storage_bucket">vtranslate-ffe59.firebasestorage.app</string>
     <string name="in_progress">In progress</string>
@@ -180,7 +181,7 @@
     <string name="not_selected">Not selected</string>
     <string name="off">Off</string>
     <string name="on">On</string>
-    <string name="project_id">vtranslate-ffe59</string>
+    <string name="project_id">contra-a8809</string>
     <string name="range_end">Range end</string>
     <string name="range_start">Range start</string>
     <string name="search_menu_title">Search</string>
