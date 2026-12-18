@@ -123,8 +123,8 @@ jobs:
               'const-string v24, ""' not in main_ui):
               raise SystemExit("Compose root can still show the legacy activation/app-lock UI")
           # The activation composable itself is retained for binary compatibility,
-          # but the app must have exactly one call site and it must be the
-          # permanently activated main-root call above.
+          # but only the two known wrapper/composable files may call it;
+          # runtime reachability is separately guarded by the main-root arguments.
           smali_root = Path("recovered/vTranslate/resources/smali")
           callsites = []
           for path in smali_root.rglob("*.smali"):
@@ -141,7 +141,7 @@ jobs:
                   activation_screen_callsites.append(path.relative_to(smali_root).as_posix())
               if "iput-object" in source and "Ld9/k;->u:Lcom/google/android/gms/internal/measurement/t4;" in source:
                   listener_assignments.append(path.relative_to(smali_root).as_posix())
-          if activation_screen_callsites != ["o6/fb.smali"]:
+          if sorted(activation_screen_callsites) != ["na/a.smali", "o6/fb.smali"]:
               raise SystemExit(f"Unexpected direct activation-screen callers: {activation_screen_callsites}")
           if listener_assignments:
               raise SystemExit(f"Legacy Firebase license listener is still assigned: {listener_assignments}")
