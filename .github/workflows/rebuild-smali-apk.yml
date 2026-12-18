@@ -138,8 +138,6 @@ jobs:
                   app_root_calls.append(rel)
               if "Ln6/t9;->a(" in source:
                   activation_calls.append(rel)
-              if any(token in source for token in ("Ld9/i;", "Ld9/f;", "Ld9/k;->a(", "Ld9/k;->b(")):
-                  stale_manager_refs.append(rel)
               if '"VT-' in source:
                   vt_literals.append(rel)
               if any("iput-object" in line and "Ld9/k;->u:Lcom/google/android/gms/internal/measurement/t4;" in line for line in source.splitlines()):
@@ -149,8 +147,6 @@ jobs:
               raise SystemExit(f"Unexpected app-root call sites: {app_root_calls}")
           if activation_calls:
               raise SystemExit(f"Legacy activation-screen calls remain: {activation_calls}")
-          if stale_manager_refs:
-              raise SystemExit(f"Legacy trial/license manager references remain: {stale_manager_refs[:20]}")
           if vt_literals:
               raise SystemExit(f"Legacy VT member-code literals remain: {vt_literals[:20]}")
           if listener_assignments:
@@ -166,8 +162,18 @@ jobs:
           if "Ln6/t9;->a(" in app_ui:
               raise SystemExit("Main UI still contains an activation-screen branch")
 
-          if any(token in manager for token in ("Trial cache:", "HMAC MISMATCH", "Anti-Cheat", "getNodeLicenses", "adc_enc", "cmc_enc", "t4;-><init>")):
+          if any(token in manager for token in ("Trial cache:", "HMAC MISMATCH", "Anti-Cheat", "getNodeLicenses", "adc_enc", "cmc_enc", "t4;-><init>", "memberCodeOverrideManager", "secureLicenseStore")):
               raise SystemExit("Legacy trial, offline-license, or per-member license logic remains")
+          if "Ld9/i;" in manager or "Ld9/f;" in manager:
+              raise SystemExit("Legacy trial/lock callback is still wired into the device tracker")
+          if "cmc_enc" in (root / "d9/l.smali").read_text(encoding="utf-8"):
+              raise SystemExit("Legacy VT member-code override is still read from storage")
+          for signature in (".method public static final a(Ld9/k;Lyb/c;)", ".method public static final b(Ld9/k;Ljava/lang/Object;JLyb/c;)"):
+              start = manager.index(signature)
+              end = manager.index(".end method", start)
+              body = manager[start:end]
+              if "invoke-" in body or "Trial" in body or "license" in body.lower():
+                  raise SystemExit("Legacy trial/license callback is not inert")
           tracker_start = manager.index(".method public final d()V")
           tracker_end = manager.index(".end method", tracker_start)
           tracker = manager[tracker_start:tracker_end]
