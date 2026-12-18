@@ -5,7 +5,7 @@ on:
   push:
     paths:
       - 'recovered/vTranslate/authsrc/**'
-      - 'recovered/vTranslate/resources/AndroidManifest.xml'
+      - 'recovered/vTranslate/resources/**'
       - '.github/workflows/rebuild-smali-apk.yml'
 
 permissions:
