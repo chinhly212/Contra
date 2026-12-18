@@ -133,6 +133,18 @@ jobs:
                   callsites.append(path.relative_to(smali_root).as_posix())
           if sorted(callsites) != ["la/p.smali", "ya/a.smali"]:
               raise SystemExit(f"Unexpected legacy activation UI call sites: {callsites}")
+          activation_screen_callsites = []
+          listener_assignments = []
+          for path in smali_root.rglob("*.smali"):
+              source = path.read_text(encoding="utf-8", errors="replace")
+              if "Ln6/t9;->a(" in source:
+                  activation_screen_callsites.append(path.relative_to(smali_root).as_posix())
+              if "iput-object" in source and "Ld9/k;->u:Lcom/google/android/gms/internal/measurement/t4;" in source:
+                  listener_assignments.append(path.relative_to(smali_root).as_posix())
+          if activation_screen_callsites != ["o6/fb.smali"]:
+              raise SystemExit(f"Unexpected direct activation-screen callers: {activation_screen_callsites}")
+          if listener_assignments:
+              raise SystemExit(f"Legacy Firebase license listener is still assigned: {listener_assignments}")
           root_call = main_ui[main_ui.index("const/16 v22, 0x1"):]
           root_call = root_call[:root_call.index("invoke-static/range")]
           if "const/16 v23, 0x0" not in root_call or 'const-string v24, ""' not in root_call:
