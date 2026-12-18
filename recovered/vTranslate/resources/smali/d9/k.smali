@@ -65,6 +65,20 @@
     return-void
 .end method
 
+.method public static final a(Ld9/k;Lyb/c;)Ljava/lang/Object;
+    .locals 1
+    # Legacy offline trial validation retired.
+    sget-object v0, Lsb/d0;->a:Lsb/d0;
+    return-object v0
+.end method
+
+.method public static final b(Ld9/k;Ljava/lang/Object;JLyb/c;)Ljava/lang/Object;
+    .locals 1
+    # Legacy per-member license callback retired.
+    sget-object v0, Lsb/d0;->a:Lsb/d0;
+    return-object v0
+.end method
+
 .method public constructor <init>(Landroid/content/Context;Lfa/s2;Lfa/w2;Ld9/l;Ld9/c;Ld9/b;Ld9/d;)V
     .locals 0
 
