@@ -171,6 +171,7 @@ jobs:
               raise SystemExit("Legacy Firebase license listener is still instantiated")
           if "trial_days_limit" in license_manager:
               raise SystemExit("Legacy trial-days configuration remains in LicenseManager")
+          smali_root = Path("recovered/vTranslate/resources/smali")
           legacy_ids = []
           for path in smali_root.rglob("*.smali"):
               source = path.read_text(encoding="utf-8", errors="replace")
