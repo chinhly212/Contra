@@ -76,5 +76,5 @@ public final class ConTraLoginActivity extends Activity {
   if(e.contains("API_KEY_INVALID"))return "Firebase API key không hợp lệ.";
   return "Lỗi Firebase: "+e;
  }
- private void openApp(){android.content.Intent i=new android.content.Intent(this,MainActivity.class);i.addFlags(0x10008000);startActivity(i);finish();}
+ private void openApp(){android.content.Intent i=new android.content.Intent();i.setClassName(getPackageName(),"com.tieuhongtuyen.vtranslate.MainActivity");i.addFlags(0x10008000);startActivity(i);finish();}
 }
