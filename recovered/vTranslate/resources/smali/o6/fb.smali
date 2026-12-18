@@ -44,11 +44,7 @@
 
     .line 16
     .line 17
-    const-string v0, "memberCode"
-
-    .line 18
-    .line 19
-    invoke-static {v3, v0}, Lkotlin/jvm/internal/q;->f(Ljava/lang/Object;Ljava/lang/String;)V
+    # The main app no longer consumes a VT member code.
 
     .line 20
     .line 21
