@@ -92,7 +92,7 @@
     .line 4
     .line 5
     .line 6
-    const-string p1, "secureLicenseStore"
+    const-string p1, "legacyStorageDependency"
 
     .line 7
     .line 8
@@ -101,7 +101,7 @@
     .line 9
     .line 10
     .line 11
-    const-string p1, "memberCodeOverrideManager"
+    const-string p1, "legacyOverrideDependency"
 
     .line 12
     .line 13
@@ -128,7 +128,7 @@
     .line 24
     .line 25
     .line 26
-    const-string p1, "licenseDeviceResolver"
+    const-string p1, "deviceHashResolver"
 
     .line 27
     .line 28
@@ -478,7 +478,7 @@
     move-result-object p4
 
     .line 208
-    const-string p5, "LicenseManager"
+    const-string p5, "DeviceTracker"
 
     .line 209
     .line 210
