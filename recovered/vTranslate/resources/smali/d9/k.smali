@@ -63,7 +63,7 @@
 .method static constructor <clinit>()V
     .locals 0
 
-    # Legacy VT member-code collision list retired.
+    # Legacy hard-coded VT member-code list retired.
     return-void
 .end method
 
