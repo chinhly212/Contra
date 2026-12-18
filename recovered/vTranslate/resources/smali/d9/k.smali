@@ -2180,7 +2180,8 @@
 
     .line 337
     :cond_b
-    sget-object v0, Ljava/lang/Boolean;->FALSE:Ljava/lang/Boolean;
+    # Expired legacy trial records no longer block FREE app access.
+    sget-object v0, Ljava/lang/Boolean;->TRUE:Ljava/lang/Boolean;
 
     .line 338
     .line 339
