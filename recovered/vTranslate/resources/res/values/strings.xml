@@ -118,7 +118,7 @@
     <string name="google_api_key">AIzaSyAUqzKVR_TVDC2f_ATSpuH8b2iKrU0bK-k</string>
     <string name="google_app_id">1:199377627077:android:48a90cb35b90b3f45c0dac</string>
     <string name="google_crash_reporting_api_key">AIzaSyAkaZhHjEo7vcybdYyK-Dxt75fAzIqLf2E</string>
-    <string name="google_storage_bucket">vtranslate-ffe59.firebasestorage.app</string>
+    <string name="google_storage_bucket">contra-a8809.firebasestorage.app</string>
     <string name="in_progress">In progress</string>
     <string name="indeterminate">Partially checked</string>
     <string name="m3c_bottom_sheet_collapse_description">Collapse bottom sheet</string>
