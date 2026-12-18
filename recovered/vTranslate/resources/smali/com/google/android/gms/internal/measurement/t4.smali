@@ -15491,6 +15491,26 @@
     :cond_8
     iput-boolean v2, v5, Ld9/k;->t:Z
 
+    # Legacy trial creation removed: no expiry timestamp is generated.
+    # Activate the FREE app state and keep trial-days at zero.
+    iget-object p1, v5, Ld9/k;->j:Lhf/x0;
+
+    sget-object v1, Ljava/lang/Boolean;->TRUE:Ljava/lang/Boolean;
+
+    const/4 v2, 0x0
+
+    invoke-virtual {p1, v2, v1}, Lhf/x0;->g(Ljava/lang/Object;Ljava/lang/Object;)Z
+
+    iget-object p1, v5, Ld9/k;->l:Lhf/x0;
+
+    invoke-static {v2}, Ljava/lang/Integer;->valueOf(I)Ljava/lang/Integer;
+
+    move-result-object v1
+
+    invoke-virtual {p1, v2, v1}, Lhf/x0;->g(Ljava/lang/Object;Ljava/lang/Object;)Z
+
+    return-void
+
     .line 206
     .line 207
     iget-object p1, v5, Ld9/k;->i:Lcom/google/firebase/remoteconfig/FirebaseRemoteConfig;
