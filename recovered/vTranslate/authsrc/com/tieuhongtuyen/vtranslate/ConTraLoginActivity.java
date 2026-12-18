@@ -1,6 +1,7 @@
 package com.tieuhongtuyen.vtranslate;
 import android.app.Activity;
 import android.os.Bundle;
+import android.provider.Settings;
 import android.view.Gravity;
 import android.view.View;
 import android.widget.*;
@@ -13,16 +14,17 @@ import java.nio.charset.StandardCharsets;
 
 public final class ConTraLoginActivity extends Activity {
  private static final String PREFS="contra_auth", BASE="https://identitytoolkit.googleapis.com/v1/";
- private EditText email,password; private TextView status; private String key;
+ private EditText email,password; private TextView status; private String key, databaseUrl;
  @Override public void onCreate(Bundle b){
   super.onCreate(b);
   getWindow().setStatusBarColor(Color.WHITE); getWindow().setNavigationBarColor(Color.WHITE);
   getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
   int id=getResources().getIdentifier("google_api_key","string",getPackageName()); key=id==0?"":getString(id);
+  int dbid=getResources().getIdentifier("firebase_database_url","string",getPackageName()); databaseUrl=dbid==0?"":getString(dbid);
   String token=getSharedPreferences(PREFS,0).getString("idToken","");
   if(!token.isEmpty()) new Thread(()->{
-   try{JSONObject r=post("accounts:lookup",new JSONObject().put("idToken",token)); if(r.optJSONArray("users")!=null&&r.getJSONArray("users").length()>0){runOnUiThread(this::openApp);return;}}catch(Exception ignored){}
-   try{String refresh=getSharedPreferences(PREFS,0).getString("refreshToken","");if(!refresh.isEmpty()){JSONObject r=refresh(refresh);getSharedPreferences(PREFS,0).edit().putString("idToken",r.getString("id_token")).putString("refreshToken",r.optString("refresh_token",refresh)).apply();runOnUiThread(this::openApp);return;}}catch(Exception ignored){}
+   try{JSONObject r=post("accounts:lookup",new JSONObject().put("idToken",token)); if(r.optJSONArray("users")!=null&&r.getJSONArray("users").length()>0){String uid=r.getJSONArray("users").getJSONObject(0).getString("localId");claimDevice(uid,token);runOnUiThread(this::openApp);return;}}catch(Exception ignored){}
+   try{String refresh=getSharedPreferences(PREFS,0).getString("refreshToken","");if(!refresh.isEmpty()){JSONObject r=refresh(refresh);getSharedPreferences(PREFS,0).edit().putString("idToken",r.getString("id_token")).putString("refreshToken",r.optString("refresh_token",refresh)).apply();String uid=getSharedPreferences(PREFS,0).getString("uid","");claimDevice(uid,r.getString("id_token"));runOnUiThread(this::openApp);return;}}catch(Exception ignored){}
    getSharedPreferences(PREFS,0).edit().clear().apply();runOnUiThread(this::showLogin);
   }).start(); else showLogin();
  }
@@ -45,6 +47,7 @@ public final class ConTraLoginActivity extends Activity {
   new Thread(()->{try{
    JSONObject data=new JSONObject().put("email",e).put("password",p).put("returnSecureToken",true);
    JSONObject r=post(create?"accounts:signUp":"accounts:signInWithPassword",data);
+   claimDevice(r.getString("localId"),r.getString("idToken"));
    getSharedPreferences(PREFS,0).edit().putString("idToken",r.getString("idToken")).putString("refreshToken",r.optString("refreshToken","")).putString("uid",r.getString("localId")).putString("email",e).apply();
    runOnUiThread(this::openApp);
   }catch(Exception ex){String m=ex.getMessage()==null?"Không thể kết nối Firebase.":ex.getMessage();runOnUiThread(()->status.setText(m));}}).start();
