@@ -76,5 +76,41 @@ public final class ConTraLoginActivity extends Activity {
   if(e.contains("API_KEY_INVALID"))return "Firebase API key không hợp lệ.";
   return "Lỗi Firebase: "+e;
  }
+ private JSONObject deviceRequest(String uid,String token,String method,JSONObject body,String etag)throws Exception{
+  if(databaseUrl.isEmpty())throw new IOException("Thiếu địa chỉ Firebase Realtime Database.");
+  String base=databaseUrl.replaceAll("/+$","");
+  String path=base+"/deviceLocks/"+java.net.URLEncoder.encode(uid,"UTF-8")+".json?auth="+java.net.URLEncoder.encode(token,"UTF-8");
+  HttpURLConnection c=(HttpURLConnection)new URL(path).openConnection();
+  c.setRequestMethod(method);c.setConnectTimeout(15000);c.setReadTimeout(15000);
+  if("GET".equals(method))c.setRequestProperty("X-Firebase-ETag","true");
+  if(etag!=null)c.setRequestProperty("If-Match",etag);
+  if(body!=null){c.setDoOutput(true);c.setRequestProperty("Content-Type","application/json");try(OutputStream o=c.getOutputStream()){o.write(body.toString().getBytes(StandardCharsets.UTF_8));}}
+  int code=c.getResponseCode();String responseEtag=c.getHeaderField("ETag");
+  InputStream in=code>=200&&code<300?c.getInputStream():c.getErrorStream();
+  ByteArrayOutputStream out=new ByteArrayOutputStream();
+  if(in!=null){byte[] b=new byte[2048];int n;while((n=in.read(b))!=-1)out.write(b,0,n);in.close();}
+  c.disconnect();
+  if(code<200||code>=300)throw new IOException("Firebase khóa thiết bị lỗi HTTP "+code+".");
+  String value=out.toString("UTF-8").trim();
+  JSONObject result=value.isEmpty()||"null".equals(value)?null:new JSONObject(value);
+  if(result!=null&&responseEtag!=null)result.put("_etag",responseEtag);
+  return result;
+ }
+ private void claimDevice(String uid,String token)throws Exception{
+  String device=Settings.Secure.getString(getContentResolver(),Settings.Secure.ANDROID_ID);
+  if(device==null||device.length()<8)throw new IOException("Không đọc được mã thiết bị.");
+  JSONObject current=deviceRequest(uid,token,"GET",null,null);
+  if(current!=null){
+   if(!device.equals(current.optString("deviceId")))throw new IOException("Tài khoản này đã được liên kết với thiết bị khác.");
+   return;
+  }
+  String etag="null_etag";
+  JSONObject lock=new JSONObject().put("deviceId",device).put("createdAt",System.currentTimeMillis());
+  try{deviceRequest(uid,token,"PUT",lock,etag);}
+  catch(Exception conflict){
+   JSONObject latest=deviceRequest(uid,token,"GET",null,null);
+   if(latest==null||!device.equals(latest.optString("deviceId")))throw new IOException("Không thể liên kết thiết bị. Hãy kiểm tra quy tắc Firebase Realtime Database.");
+  }
+ }
  private void openApp(){android.content.Intent i=new android.content.Intent();i.setClassName(getPackageName(),"com.tieuhongtuyen.vtranslate.MainActivity");i.addFlags(0x10008000);startActivity(i);finish();}
 }
