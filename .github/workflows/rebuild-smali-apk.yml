@@ -156,6 +156,22 @@ jobs:
           device_ids = Path("recovered/vTranslate/resources/smali/d9/a.smali").read_text(encoding="utf-8")
           if '"VT-"' in device_ids:
               raise SystemExit("Legacy VT activation-code generator remains")
+          license_manager = Path("recovered/vTranslate/resources/smali/d9/k.smali").read_text(encoding="utf-8")
+          if '"VT-' in license_manager:
+              raise SystemExit("Hardcoded legacy VT member identifiers remain")
+          if "MY MEMBER CODE" in license_manager:
+              raise SystemExit("Legacy member-code logging label remains")
+          if "t4;-><init>" in license_manager:
+              raise SystemExit("Legacy Firebase license listener is still instantiated")
+          if "trial_days_limit" in license_manager:
+              raise SystemExit("Legacy trial-days configuration remains in LicenseManager")
+          legacy_ids = []
+          for path in smali_root.rglob("*.smali"):
+              source = path.read_text(encoding="utf-8", errors="replace")
+              if '"VT-' in source:
+                  legacy_ids.append(path.relative_to(smali_root).as_posix())
+          if legacy_ids:
+              raise SystemExit(f"Legacy VT literals remain in Smali: {legacy_ids[:20]}")
           getter_start = manager.index(".method public final c()Ljava/lang/String;")
           getter_end = manager.index(".end method", getter_start)
           getter = manager[getter_start:getter_end]
