@@ -122,6 +122,21 @@ jobs:
               "const/16 v23, 0x0" not in main_ui or
               'const-string v24, ""' not in main_ui):
               raise SystemExit("Compose root can still show the legacy activation/app-lock UI")
+          # The activation composable itself is retained for binary compatibility,
+          # but the app must have exactly one call site and it must be the
+          # permanently activated main-root call above.
+          smali_root = Path("recovered/vTranslate/resources/smali")
+          callsites = []
+          for path in smali_root.rglob("*.smali"):
+              source = path.read_text(encoding="utf-8", errors="replace")
+              if "Lo6/fb;->a(ZZLjava/lang/String;" in source:
+                  callsites.append(path.relative_to(smali_root).as_posix())
+          if callsites != ["la/p.smali"]:
+              raise SystemExit(f"Unexpected legacy activation UI call sites: {callsites}")
+          root_call = main_ui[main_ui.index("const/16 v22, 0x1"):]
+          root_call = root_call[:root_call.index("invoke-static/range")]
+          if "const/16 v23, 0x0" not in root_call or 'const-string v24, ""' not in root_call:
+              raise SystemExit("Main-root activation arguments are not forced to unlocked state")
           kill_switch = Path("recovered/vTranslate/resources/smali/d9/f.smali").read_text(encoding="utf-8")
           if "is_app_enabled" in manager or "is_app_enabled" in kill_switch or "getBoolean" in kill_switch:
               raise SystemExit("Remote whole-app lock switch remains active")
