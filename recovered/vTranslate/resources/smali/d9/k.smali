@@ -61,34 +61,9 @@
 
 # direct methods
 .method static constructor <clinit>()V
-    .locals 3
+    .locals 0
 
-    .line 1
-    const-string v0, "VT-F120-1E17"
-
-    .line 2
-    .line 3
-    const-string v1, "VT-1681-8FF5"
-
-    .line 4
-    .line 5
-    const-string v2, "VT-A4D0-BB9F"
-
-    .line 6
-    .line 7
-    filled-new-array {v2, v0, v1}, [Ljava/lang/String;
-
-    .line 8
-    .line 9
-    .line 10
-    move-result-object v0
-
-    .line 11
-    invoke-static {v0}, Ltb/l;->L([Ljava/lang/Object;)Ljava/util/Set;
-
-    .line 12
-    .line 13
-    .line 14
+    # Legacy VT member-code collision list retired.
     return-void
 .end method
 
@@ -512,7 +487,7 @@
 
     .line 218
     .line 219
-    const-string p7, "=== MY MEMBER CODE: "
+    const-string p7, "=== DEVICE HASH: "
 
     .line 220
     .line 221
