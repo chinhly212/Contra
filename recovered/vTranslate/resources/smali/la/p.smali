@@ -828,7 +828,7 @@
     .line 371
     .line 372
     # Legacy trial and app-lock UI are no longer allowed to gate the main app.
-    const/16 v22, 0x1
+    const/16 v22, 0x0
 
     const/16 v23, 0x0
 
