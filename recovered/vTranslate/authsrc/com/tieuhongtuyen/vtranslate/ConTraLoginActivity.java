@@ -20,8 +20,11 @@ public final class ConTraLoginActivity extends Activity {
   getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR);
   int id=getResources().getIdentifier("google_api_key","string",getPackageName()); key=id==0?"":getString(id);
   String token=getSharedPreferences(PREFS,0).getString("idToken","");
-  if(!token.isEmpty()) new Thread(()->{try{JSONObject r=post("accounts:lookup",new JSONObject().put("idToken",token)); if(r.optJSONArray("users")!=null&&r.getJSONArray("users").length()>0){runOnUiThread(this::openApp);return;}}catch(Exception ignored){} runOnUiThread(this::showLogin);}).start();
-  else showLogin();
+  if(!token.isEmpty()) new Thread(()->{
+   try{JSONObject r=post("accounts:lookup",new JSONObject().put("idToken",token)); if(r.optJSONArray("users")!=null&&r.getJSONArray("users").length()>0){runOnUiThread(this::openApp);return;}}catch(Exception ignored){}
+   try{String refresh=getSharedPreferences(PREFS,0).getString("refreshToken","");if(!refresh.isEmpty()){JSONObject r=refresh(refresh);getSharedPreferences(PREFS,0).edit().putString("idToken",r.getString("id_token")).putString("refreshToken",r.optString("refresh_token",refresh)).apply();runOnUiThread(this::openApp);return;}}catch(Exception ignored){}
+   getSharedPreferences(PREFS,0).edit().clear().apply();runOnUiThread(this::showLogin);
+  }).start(); else showLogin();
  }
  private void showLogin(){
   LinearLayout root=new LinearLayout(this); root.setOrientation(1); root.setPadding(40,56,40,28); root.setBackgroundColor(Color.rgb(250,250,250));
@@ -52,6 +55,14 @@ public final class ConTraLoginActivity extends Activity {
   try(OutputStream o=c.getOutputStream()){o.write(data.toString().getBytes(StandardCharsets.UTF_8));}
   int code=c.getResponseCode();InputStream in=code>=200&&code<300?c.getInputStream():c.getErrorStream();ByteArrayOutputStream out=new ByteArrayOutputStream();byte[] b=new byte[4096];int n;while((n=in.read(b))!=-1)out.write(b,0,n);in.close();c.disconnect();
   JSONObject r=new JSONObject(out.toString("UTF-8"));if(code<200||code>=300){String err=r.optJSONObject("error")==null?"":r.getJSONObject("error").optString("message","");throw new IOException(friendly(err));}return r;
+ }
+ private JSONObject refresh(String refreshToken)throws Exception{
+  String body="grant_type=refresh_token&refresh_token="+java.net.URLEncoder.encode(refreshToken,"UTF-8");
+  HttpURLConnection c=(HttpURLConnection)new URL("https://securetoken.googleapis.com/v1/token?key="+key).openConnection();
+  c.setRequestMethod("POST");c.setConnectTimeout(15000);c.setReadTimeout(15000);c.setDoOutput(true);c.setRequestProperty("Content-Type","application/x-www-form-urlencoded");
+  try(OutputStream o=c.getOutputStream()){o.write(body.getBytes(StandardCharsets.UTF_8));}
+  int code=c.getResponseCode();InputStream in=code>=200&&code<300?c.getInputStream():c.getErrorStream();ByteArrayOutputStream out=new ByteArrayOutputStream();byte[] b=new byte[4096];int n;while((n=in.read(b))!=-1)out.write(b,0,n);in.close();c.disconnect();
+  JSONObject r=new JSONObject(out.toString("UTF-8"));if(code<200||code>=300)throw new IOException("Không thể làm mới phiên đăng nhập.");return r;
  }
  private String friendly(String e){
   if(e.contains("EMAIL_EXISTS"))return "Email này đã được đăng ký.";
