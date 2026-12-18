@@ -1097,7 +1097,7 @@
     .line 254
     .line 255
     .line 256
-    invoke-static {p0}, Lcom/tieuhongtuyen/vtranslate/pro/ContraAccessActivity;->maybeLaunch(Landroid/app/Activity;)V
+    # Legacy activation gate removed; launch the main app directly.
 
     return-void
 
@@ -1201,7 +1201,7 @@
     .line 306
     .line 307
     .line 308
-    invoke-static {p0}, Lcom/tieuhongtuyen/vtranslate/pro/ContraAccessActivity;->maybeLaunch(Landroid/app/Activity;)V
+    # Legacy activation gate removed; launch the main app directly.
 
     return-void
 
