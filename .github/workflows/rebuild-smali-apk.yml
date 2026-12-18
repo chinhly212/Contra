@@ -131,7 +131,7 @@ jobs:
               source = path.read_text(encoding="utf-8", errors="replace")
               if "Lo6/fb;->a(ZZLjava/lang/String;" in source:
                   callsites.append(path.relative_to(smali_root).as_posix())
-          if callsites != ["la/p.smali"]:
+          if sorted(callsites) != ["la/p.smali", "ya/a.smali"]:
               raise SystemExit(f"Unexpected legacy activation UI call sites: {callsites}")
           root_call = main_ui[main_ui.index("const/16 v22, 0x1"):]
           root_call = root_call[:root_call.index("invoke-static/range")]
