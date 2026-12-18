@@ -123,7 +123,8 @@
 
     .line 30
     .line 31
-    invoke-static {v0, v2, v1, p1, p2}, Ln6/t9;->a(Ljava/lang/String;ZLjava/lang/String;Lo0/q;I)V
+    # Legacy activation-screen callback retired.
+    nop
 
     .line 32
     .line 33
