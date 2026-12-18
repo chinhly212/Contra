@@ -2,6 +2,11 @@ name: Rebuild ConTra from Smali (test)
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - 'recovered/vTranslate/authsrc/**'
+      - 'recovered/vTranslate/resources/AndroidManifest.xml'
+      - '.github/workflows/rebuild-smali-apk.yml'
 
 permissions:
   contents: read
