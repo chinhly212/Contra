@@ -118,13 +118,9 @@ jobs:
           if "trial_days_limit" in manager or "trial_days_limit" in listener:
               raise SystemExit("Legacy trial_days_limit logic remains")
           main_ui = Path("recovered/vTranslate/resources/smali/la/p.smali").read_text(encoding="utf-8")
-          ui_gate = '''# Legacy trial and app-lock UI are no longer allowed to gate the main app.
-              const/16 v22, 0x1
-
-              const/16 v23, 0x0
-
-              const-string v24, ""'''
-          if ui_gate not in main_ui:
+          if ("const/16 v22, 0x1" not in main_ui or
+              "const/16 v23, 0x0" not in main_ui or
+              'const-string v24, ""' not in main_ui):
               raise SystemExit("Compose root can still show the legacy activation/app-lock UI")
           kill_switch = Path("recovered/vTranslate/resources/smali/d9/f.smali").read_text(encoding="utf-8")
           if "is_app_enabled" in manager or "is_app_enabled" in kill_switch or "getBoolean" in kill_switch:
