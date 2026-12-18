@@ -5257,6 +5257,9 @@
     .line 35
     packed-switch v1, :pswitch_data_0
 
+    # Retired legacy member-code activation card: skip the default UI branch.
+    return-object v13
+
     .line 36
     .line 37
     .line 38
