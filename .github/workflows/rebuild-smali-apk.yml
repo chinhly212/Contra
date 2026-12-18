@@ -139,7 +139,7 @@ jobs:
               source = path.read_text(encoding="utf-8", errors="replace")
               if "Ln6/t9;->a(" in source:
                   activation_screen_callsites.append(path.relative_to(smali_root).as_posix())
-              if "iput-object" in source and "Ld9/k;->u:Lcom/google/android/gms/internal/measurement/t4;" in source:
+              if any("iput-object" in line and "Ld9/k;->u:Lcom/google/android/gms/internal/measurement/t4;" in line for line in source.splitlines()):
                   listener_assignments.append(path.relative_to(smali_root).as_posix())
           if sorted(activation_screen_callsites) != ["na/a.smali", "o6/fb.smali"]:
               raise SystemExit(f"Unexpected direct activation-screen callers: {activation_screen_callsites}")
