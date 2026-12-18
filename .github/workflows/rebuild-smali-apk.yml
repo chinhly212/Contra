@@ -111,99 +111,71 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          python3 - <<'PY'
+                    python3 - <<'PY'
           from pathlib import Path
-          manager = Path("recovered/vTranslate/resources/smali/d9/k.smali").read_text(encoding="utf-8")
-          listener = Path("recovered/vTranslate/resources/smali/com/google/android/gms/internal/measurement/t4.smali").read_text(encoding="utf-8")
+
+          root = Path("recovered/vTranslate/resources/smali")
+          manager = (root / "d9/k.smali").read_text(encoding="utf-8")
+          listener = (root / "com/google/android/gms/internal/measurement/t4.smali").read_text(encoding="utf-8")
           if "trial_days_limit" in manager or "trial_days_limit" in listener:
-              raise SystemExit("Legacy trial_days_limit logic remains")
-          main_ui = Path("recovered/vTranslate/resources/smali/la/p.smali").read_text(encoding="utf-8")
-          if ("const/16 v22, 0x1" not in main_ui or
-              "const/16 v23, 0x0" not in main_ui or
-              'const-string v24, ""' not in main_ui):
-              raise SystemExit("Compose root can still show the legacy activation/app-lock UI")
-          # The activation composable itself is retained for binary compatibility,
-          # but only the two known wrapper/composable files may call it;
-          # runtime reachability is separately guarded by the main-root arguments.
-          smali_root = Path("recovered/vTranslate/resources/smali")
-          callsites = []
-          for path in smali_root.rglob("*.smali"):
-              source = path.read_text(encoding="utf-8", errors="replace")
-              if "Lo6/fb;->a(ZZLjava/lang/String;" in source:
-                  callsites.append(path.relative_to(smali_root).as_posix())
-          if sorted(callsites) != ["la/p.smali", "ya/a.smali"]:
-              raise SystemExit(f"Unexpected legacy activation UI call sites: {callsites}")
-          activation_screen_callsites = []
+              raise SystemExit("Legacy trial-days configuration remains")
+
+          main_ui = (root / "la/p.smali").read_text(encoding="utf-8")
+          root_args = main_ui[main_ui.index("const/16 v22, 0x0"):]
+          root_args = root_args[:root_args.index("invoke-static/range")]
+          if "const/16 v23, 0x0" not in root_args or 'const-string v24, ""' not in root_args:
+              raise SystemExit("Main root still passes app-lock/member-code state")
+
+          app_root_calls = []
+          activation_calls = []
+          stale_manager_refs = []
+          vt_literals = []
           listener_assignments = []
-          for path in smali_root.rglob("*.smali"):
+          for path in root.rglob("*.smali"):
               source = path.read_text(encoding="utf-8", errors="replace")
+              rel = path.relative_to(root).as_posix()
+              if "Lo6/fb;->a(ZZLjava/lang/String;" in source:
+                  app_root_calls.append(rel)
               if "Ln6/t9;->a(" in source:
-                  activation_screen_callsites.append(path.relative_to(smali_root).as_posix())
-              if any("iput-object" in line and "Ld9/k;->u:Lcom/google/android/gms/internal/measurement/t4;" in line for line in source.splitlines()):
-                  listener_assignments.append(path.relative_to(smali_root).as_posix())
-          if sorted(activation_screen_callsites) != ["na/a.smali", "o6/fb.smali"]:
-              raise SystemExit(f"Unexpected direct activation-screen callers: {activation_screen_callsites}")
-          if listener_assignments:
-              raise SystemExit(f"Legacy Firebase license listener is still assigned: {listener_assignments}")
-          root_call = main_ui[main_ui.index("const/16 v22, 0x1"):]
-          root_call = root_call[:root_call.index("invoke-static/range")]
-          if "const/16 v23, 0x0" not in root_call or 'const-string v24, ""' not in root_call:
-              raise SystemExit("Main-root activation arguments are not forced to unlocked state")
-          kill_switch = Path("recovered/vTranslate/resources/smali/d9/f.smali").read_text(encoding="utf-8")
-          if "is_app_enabled" in manager or "is_app_enabled" in kill_switch or "getBoolean" in kill_switch:
-              raise SystemExit("Remote whole-app lock switch remains active")
-          if "m2;->v(ZLhf/x0;Ljava/lang/Object;)V" not in kill_switch:
-              raise SystemExit("App lock state is not explicitly kept disabled")
-          method_start = manager.index(".method public static final b(")
-          method_end = manager.index(".end method", method_start)
-          numeric = manager[method_start:method_end]
-          if "const-wide/16 v2, -0x1" not in numeric or "Lfa/w2;->e(J)V" not in numeric:
-              raise SystemExit("Legacy numeric expiry is not converted to permanent cache state")
-          if "Ljava/lang/Boolean;->TRUE:Ljava/lang/Boolean;" not in numeric:
-              raise SystemExit("Permanent activation state is missing")
-          if "Ljava/lang/Boolean;->FALSE:Ljava/lang/Boolean;" not in numeric:
-              raise SystemExit("Explicit remote revocation handling must remain")
-          if "HMAC MISMATCH" not in manager or "Anti-Cheat" not in manager:
-              raise SystemExit("Secure cache / clock integrity checks were unexpectedly removed")
-          device_ids = Path("recovered/vTranslate/resources/smali/d9/a.smali").read_text(encoding="utf-8")
-          if '"VT-"' in device_ids:
-              raise SystemExit("Legacy VT activation-code generator remains")
-          remaining_vt = []
-          for path in Path("recovered/vTranslate/resources/smali").rglob("*.smali"):
-              if '"VT-' in path.read_text(encoding="utf-8", errors="replace"):
-                  remaining_vt.append(str(path))
-          if remaining_vt:
-              raise SystemExit(f"Legacy VT codes remain in Smali: {remaining_vt[:20]}")
-          license_manager = Path("recovered/vTranslate/resources/smali/d9/k.smali").read_text(encoding="utf-8")
-          if '"VT-' in license_manager:
-              raise SystemExit("Hardcoded legacy VT member identifiers remain")
-          if "MY MEMBER CODE" in license_manager:
-              raise SystemExit("Legacy member-code logging label remains")
-          if "t4;-><init>" in license_manager:
-              raise SystemExit("Legacy Firebase license listener is still instantiated")
-          if "trial_days_limit" in license_manager:
-              raise SystemExit("Legacy trial-days configuration remains in LicenseManager")
-          smali_root = Path("recovered/vTranslate/resources/smali")
-          legacy_ids = []
-          for path in smali_root.rglob("*.smali"):
-              source = path.read_text(encoding="utf-8", errors="replace")
+                  activation_calls.append(rel)
+              if any(token in source for token in ("Ld9/i;", "Ld9/f;", "Ld9/k;->a(", "Ld9/k;->b(")):
+                  stale_manager_refs.append(rel)
               if '"VT-' in source:
-                  legacy_ids.append(path.relative_to(smali_root).as_posix())
-          if legacy_ids:
-              raise SystemExit(f"Legacy VT literals remain in Smali: {legacy_ids[:20]}")
-          getter_start = manager.index(".method public final c()Ljava/lang/String;")
-          getter_end = manager.index(".end method", getter_start)
-          getter = manager[getter_start:getter_end]
-          if "adc_enc" in getter or "cmc_enc" in getter:
-              raise SystemExit("Legacy stored/overridden VT member code is still used")
+                  vt_literals.append(rel)
+              if any("iput-object" in line and "Ld9/k;->u:Lcom/google/android/gms/internal/measurement/t4;" in line for line in source.splitlines()):
+                  listener_assignments.append(rel)
+
+          if sorted(app_root_calls) != ["la/p.smali", "ya/a.smali"]:
+              raise SystemExit(f"Unexpected app-root call sites: {app_root_calls}")
+          if activation_calls:
+              raise SystemExit(f"Legacy activation-screen calls remain: {activation_calls}")
+          if stale_manager_refs:
+              raise SystemExit(f"Legacy trial/license manager references remain: {stale_manager_refs[:20]}")
+          if vt_literals:
+              raise SystemExit(f"Legacy VT member-code literals remain: {vt_literals[:20]}")
+          if listener_assignments:
+              raise SystemExit(f"Legacy Firebase license listener assignments remain: {listener_assignments}")
+
+          screen = (root / "n6/t9.smali").read_text(encoding="utf-8")
+          screen_start = screen.index(".method public static final a(")
+          screen_end = screen.index(".end method", screen_start)
+          screen_method = screen[screen_start:screen_end]
+          if "Dùng thử" in screen_method or "memberCode" in screen_method or "invoke-" in screen_method:
+              raise SystemExit("Legacy activation screen implementation is not a no-op")
+          app_ui = (root / "o6/fb.smali").read_text(encoding="utf-8")
+          if "Ln6/t9;->a(" in app_ui:
+              raise SystemExit("Main UI still contains an activation-screen branch")
+
+          if any(token in manager for token in ("Trial cache:", "HMAC MISMATCH", "Anti-Cheat", "getNodeLicenses", "adc_enc", "cmc_enc", "t4;-><init>")):
+              raise SystemExit("Legacy trial, offline-license, or per-member license logic remains")
           tracker_start = manager.index(".method public final d()V")
           tracker_end = manager.index(".end method", tracker_start)
           tracker = manager[tracker_start:tracker_end]
           if "getNodeActiveDevices" not in tracker or "updateChildren" not in tracker:
               raise SystemExit("Firebase active-device reporting was not preserved")
           if "addValueEventListener" in tracker:
-              raise SystemExit("Legacy license-by-member-code listener is still attached")
-          print("Verified: VT code generation and license listener removed; device activity and integrity checks retained.")
+              raise SystemExit("Legacy license-by-member-code listener remains in device tracker")
+          print("Verified: activation UI/callers, VT member codes, trial expiry and legacy license checks removed; device telemetry retained.")
           PY
 
       - name: Check recovery script syntax
