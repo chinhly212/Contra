@@ -156,6 +156,12 @@ jobs:
           device_ids = Path("recovered/vTranslate/resources/smali/d9/a.smali").read_text(encoding="utf-8")
           if '"VT-"' in device_ids:
               raise SystemExit("Legacy VT activation-code generator remains")
+          remaining_vt = []
+          for path in Path("recovered/vTranslate/resources/smali").rglob("*.smali"):
+              if '"VT-' in path.read_text(encoding="utf-8", errors="replace"):
+                  remaining_vt.append(str(path))
+          if remaining_vt:
+              raise SystemExit(f"Legacy VT codes remain in Smali: {remaining_vt[:20]}")
           license_manager = Path("recovered/vTranslate/resources/smali/d9/k.smali").read_text(encoding="utf-8")
           if '"VT-' in license_manager:
               raise SystemExit("Hardcoded legacy VT member identifiers remain")
