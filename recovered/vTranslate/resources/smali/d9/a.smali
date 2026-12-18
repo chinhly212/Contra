@@ -331,172 +331,19 @@
 
     .line 146
     :pswitch_0
+    # Hash Android ID for internal device tracking; no VT activation code.
     iget-object v0, p0, Ld9/a;->q:Ld9/b;
-
-    .line 147
-    .line 148
     iget-object v0, v0, Ld9/b;->b:Lsb/n;
-
-    .line 149
-    .line 150
     invoke-virtual {v0}, Lsb/n;->getValue()Ljava/lang/Object;
-
-    .line 151
-    .line 152
-    .line 153
     move-result-object v0
-
-    .line 154
     check-cast v0, Ljava/lang/String;
-
-    .line 155
-    .line 156
     sget-object v1, Lcf/a;->a:Ljava/nio/charset/Charset;
-
-    .line 157
-    .line 158
     invoke-virtual {v0, v1}, Ljava/lang/String;->getBytes(Ljava/nio/charset/Charset;)[B
-
-    .line 159
-    .line 160
-    .line 161
     move-result-object v0
-
-    .line 162
-    const-string v1, "getBytes(...)"
-
-    .line 163
-    .line 164
-    invoke-static {v0, v1}, Lkotlin/jvm/internal/q;->e(Ljava/lang/Object;Ljava/lang/String;)V
-
-    .line 165
-    .line 166
-    .line 167
     invoke-static {v0}, Ld9/b;->a([B)Ljava/lang/String;
-
-    .line 168
-    .line 169
-    .line 170
     move-result-object v0
-
-    .line 171
-    const/4 v1, 0x0
-
-    .line 172
-    const/4 v2, 0x4
-
-    .line 173
-    invoke-virtual {v0, v1, v2}, Ljava/lang/String;->substring(II)Ljava/lang/String;
-
-    .line 174
-    .line 175
-    .line 176
-    move-result-object v1
-
-    .line 177
-    const-string v3, "substring(...)"
-
-    .line 178
-    .line 179
-    invoke-static {v1, v3}, Lkotlin/jvm/internal/q;->e(Ljava/lang/Object;Ljava/lang/String;)V
-
-    .line 180
-    .line 181
-    .line 182
-    sget-object v4, Ljava/util/Locale;->ROOT:Ljava/util/Locale;
-
-    .line 183
-    .line 184
-    invoke-virtual {v1, v4}, Ljava/lang/String;->toUpperCase(Ljava/util/Locale;)Ljava/lang/String;
-
-    .line 185
-    .line 186
-    .line 187
-    move-result-object v1
-
-    .line 188
-    const-string v5, "toUpperCase(...)"
-
-    .line 189
-    .line 190
-    invoke-static {v1, v5}, Lkotlin/jvm/internal/q;->e(Ljava/lang/Object;Ljava/lang/String;)V
-
-    .line 191
-    .line 192
-    .line 193
-    const/16 v6, 0x8
-
-    .line 194
-    .line 195
-    invoke-virtual {v0, v2, v6}, Ljava/lang/String;->substring(II)Ljava/lang/String;
-
-    .line 196
-    .line 197
-    .line 198
-    move-result-object v0
-
-    .line 199
-    invoke-static {v0, v3}, Lkotlin/jvm/internal/q;->e(Ljava/lang/Object;Ljava/lang/String;)V
-
-    .line 200
-    .line 201
-    .line 202
-    invoke-virtual {v0, v4}, Ljava/lang/String;->toUpperCase(Ljava/util/Locale;)Ljava/lang/String;
-
-    .line 203
-    .line 204
-    .line 205
-    move-result-object v0
-
-    .line 206
-    invoke-static {v0, v5}, Lkotlin/jvm/internal/q;->e(Ljava/lang/Object;Ljava/lang/String;)V
-
-    .line 207
-    .line 208
-    .line 209
-    new-instance v2, Ljava/lang/StringBuilder;
-
-    .line 210
-    .line 211
-    const-string v3, "VT-"
-
-    .line 212
-    .line 213
-    invoke-direct {v2, v3}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
-
-    .line 214
-    .line 215
-    .line 216
-    invoke-virtual {v2, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    .line 217
-    .line 218
-    .line 219
-    const-string v1, "-"
-
-    .line 220
-    .line 221
-    invoke-virtual {v2, v1}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    .line 222
-    .line 223
-    .line 224
-    invoke-virtual {v2, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    .line 225
-    .line 226
-    .line 227
-    invoke-virtual {v2}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
-
-    .line 228
-    .line 229
-    .line 230
-    move-result-object v0
-
-    .line 231
     return-object v0
 
-    .line 232
     :pswitch_1
     iget-object v0, p0, Ld9/a;->q:Ld9/b;
 
