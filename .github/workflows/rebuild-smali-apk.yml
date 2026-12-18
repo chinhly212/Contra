@@ -138,10 +138,22 @@ jobs:
               raise SystemExit("Explicit remote revocation handling must remain")
           if "HMAC MISMATCH" not in manager or "Anti-Cheat" not in manager:
               raise SystemExit("Secure cache / clock integrity checks were unexpectedly removed")
-          if not ("sget-object v0, Ljava/lang/Boolean;->TRUE:Ljava/lang/Boolean;" in listener and
-                  "DatabaseReference;->setValue(Ljava/lang/Object;)Lv6/h;" in listener):
-              raise SystemExit("First-run access is not written as a permanent Boolean license")
-          print("Verified: no trial-day config, first-run permanent access, legacy expiry migration, and integrity checks retained.")
+          device_ids = Path("recovered/vTranslate/resources/smali/d9/a.smali").read_text(encoding="utf-8")
+          if '"VT-"' in device_ids:
+              raise SystemExit("Legacy VT activation-code generator remains")
+          getter_start = manager.index(".method public final c()Ljava/lang/String;")
+          getter_end = manager.index(".end method", getter_start)
+          getter = manager[getter_start:getter_end]
+          if "adc_enc" in getter or "cmc_enc" in getter:
+              raise SystemExit("Legacy stored/overridden VT member code is still used")
+          tracker_start = manager.index(".method public final d()V")
+          tracker_end = manager.index(".end method", tracker_start)
+          tracker = manager[tracker_start:tracker_end]
+          if "getNodeActiveDevices" not in tracker or "updateChildren" not in tracker:
+              raise SystemExit("Firebase active-device reporting was not preserved")
+          if "addValueEventListener" in tracker:
+              raise SystemExit("Legacy license-by-member-code listener is still attached")
+          print("Verified: VT code generation and license listener removed; device activity and integrity checks retained.")
           PY
 
       - name: Check recovery script syntax
