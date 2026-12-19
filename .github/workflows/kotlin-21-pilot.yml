@@ -2,6 +2,12 @@ name: Kotlin 2.1.0 DEX compatibility pilot
 
 on:
   workflow_dispatch:
+  push:
+    branches:
+      - phase2-remove-startup-access-page
+    paths:
+      - "android-integration/kotlin-pilot/**"
+      - ".github/workflows/kotlin-21-pilot.yml"
 
 permissions:
   contents: read
