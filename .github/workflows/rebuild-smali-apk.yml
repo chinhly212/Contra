@@ -332,13 +332,13 @@ jobs:
           db_methods = [line for line in db.splitlines() if line.startswith(".method ")]
           expected_db = {
               ".method public constructor <init>()V",
-              ".method public final b()Ln4/h;",
-              ".method public final c(Lhf/p0;)Lq4/a;",
-              ".method public final d(Ljava/util/Map;)Ljava/util/List;",
-              ".method public final f()Ljava/util/Set;",
-              ".method public final g()Ljava/util/Map;",
-              ".method public final j()Ly9/c;",
-              ".method public final k()Ly9/e;",
+              ".method public b()Ln4/h;",
+              ".method public c(Lhf/p0;)Lq4/a;",
+              ".method public d(Ljava/util/Map;)Ljava/util/List;",
+              ".method public f()Ljava/util/Set;",
+              ".method public g()Ljava/util/Map;",
+              ".method public j()Ly9/c;",
+              ".method public k()Ly9/e;",
           }
           if set(db_methods) != expected_db or len(db_methods) != 8:
               raise SystemExit(f"Unexpected AppDatabase_Impl Kotlin methods: {db_methods}")
