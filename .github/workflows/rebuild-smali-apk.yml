@@ -213,6 +213,11 @@ jobs:
           manager_method = manager[manager_start:manager_end]
           if "invoke-" in manager_method:
               raise SystemExit("Legacy trial, license, remote-config, or device reporting routine is still active")
+          if "DeviceTracker" in manager or "serverTimeOffset" in manager or "getNodeActiveDevices" in manager or "updateChildren" in manager:
+              raise SystemExit("Legacy device identifier logging/reporting or trial clock listener remains")
+          fingerprint = (root / "d9/b.smali").read_text(encoding="utf-8")
+          if "MessageDigest" in fingerprint or "MediaDrm" in fingerprint or "deviceUniqueId" in fingerprint:
+              raise SystemExit("Legacy device fingerprint/hash implementation remains")
           print("Verified: 7-day trial, app lock, license-node creation, generated device/member IDs and old license reporting are inert.")
           PY
 
