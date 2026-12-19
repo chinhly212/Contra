@@ -114,6 +114,32 @@ jobs:
                     python3 - <<'PY'
           from pathlib import Path
 
+          import xml.etree.ElementTree as ET
+
+          manifest_path = Path("recovered/vTranslate/resources/AndroidManifest.xml")
+          manifest = ET.parse(manifest_path).getroot()
+          android = "{http://schemas.android.com/apk/res/android}"
+          launchers = []
+          for activity in manifest.findall("./application/activity"):
+              name = activity.get(android + "name", "")
+              filters = activity.findall("intent-filter")
+              for intent_filter in filters:
+                  actions = {node.get(android + "name") for node in intent_filter.findall("action")}
+                  categories = {node.get(android + "name") for node in intent_filter.findall("category")}
+                  if "android.intent.action.MAIN" in actions and "android.intent.category.LAUNCHER" in categories:
+                      launchers.append(name)
+          if launchers != ["com.tieuhongtuyen.vtranslate.MainActivity"]:
+              raise SystemExit(f"Unexpected launcher activities: {launchers}")
+          access = next((a for a in manifest.findall("./application/activity")
+                         if a.get(android + "name") == "com.tieuhongtuyen.vtranslate.pro.ContraAccessActivity"), None)
+          if access is None or access.get(android + "exported") != "false" or access.findall("intent-filter"):
+              raise SystemExit("Legacy access Activity must remain non-exported and non-launchable")
+
+          main_activity = (Path("recovered/vTranslate/resources/smali/com/tieuhongtuyen/vtranslate/MainActivity.smali")
+                           .read_text(encoding="utf-8"))
+          if "ContraAccessActivity" in main_activity or "Ln6/t9;->a(" in main_activity:
+              raise SystemExit("MainActivity still references the retired activation screen")
+
           root = Path("recovered/vTranslate/resources/smali")
           manager = (root / "d9/k.smali").read_text(encoding="utf-8")
           listener = (root / "com/google/android/gms/internal/measurement/t4.smali").read_text(encoding="utf-8")
