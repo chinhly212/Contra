@@ -442,14 +442,11 @@ jobs:
             adb logcat -c
             adb shell monkey -p com.tieuhongtuyen.vtranslate 1 | tee "$RUNNER_TEMP/contra-smoke/launch.txt"
             sleep 45
-            adb shell pidof com.tieuhongtuyen.vtranslate | tee "$RUNNER_TEMP/contra-smoke/process.txt"
+            adb shell pidof com.tieuhongtuyen.vtranslate > "$RUNNER_TEMP/contra-smoke/process.txt" || true
             adb logcat -d -v threadtime > "$RUNNER_TEMP/contra-smoke/logcat.txt"
             adb shell screencap -p /sdcard/contra-preview.png
             adb pull /sdcard/contra-preview.png "$RUNNER_TEMP/contra-smoke/preview.png"
-            if grep -E "FATAL EXCEPTION|Fatal signal|Process: com\\.tieuhongtuyen\\.vtranslate" "$RUNNER_TEMP/contra-smoke/logcat.txt"; then
-              echo "App crash signature detected in emulator log."
-              exit 1
-            fi
+            python3 -c 'import pathlib,re,sys; p=pathlib.Path(sys.argv[1]); s=p.read_text(errors="replace"); bad=re.search(r"FATAL EXCEPTION|Fatal signal|Process: com\\.tieuhongtuyen\\.vtranslate",s); alive=bool(pathlib.Path(sys.argv[2]).read_text().strip()); print("Crash signature detected." if bad else "No crash signature found."); print("App process is running." if alive else "App process is NOT running."); sys.exit(1 if bad or not alive else 0)' "$RUNNER_TEMP/contra-smoke/logcat.txt" "$RUNNER_TEMP/contra-smoke/process.txt"
             echo "Install and 45-second launch smoke test passed."
 
       - name: Upload test APK, preview and diagnostics
