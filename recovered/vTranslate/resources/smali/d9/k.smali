@@ -427,110 +427,8 @@
 
     .line 180
     .line 181
-    iget-object p3, p6, Ld9/b;->b:Lsb/n;
+    # Legacy device identifier logging removed.
 
-    .line 182
-    .line 183
-    invoke-virtual {p3}, Lsb/n;->getValue()Ljava/lang/Object;
-
-    .line 184
-    .line 185
-    .line 186
-    move-result-object p3
-
-    .line 187
-    check-cast p3, Ljava/lang/String;
-
-    .line 188
-    .line 189
-    new-instance p4, Ljava/lang/StringBuilder;
-
-    .line 190
-    .line 191
-    const-string p5, "=== MY DEVICE ID: "
-
-    .line 192
-    .line 193
-    invoke-direct {p4, p5}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
-
-    .line 194
-    .line 195
-    .line 196
-    invoke-virtual {p4, p3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    .line 197
-    .line 198
-    .line 199
-    const-string p3, " ==="
-
-    .line 200
-    .line 201
-    invoke-virtual {p4, p3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    .line 202
-    .line 203
-    .line 204
-    invoke-virtual {p4}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
-
-    .line 205
-    .line 206
-    .line 207
-    move-result-object p4
-
-    .line 208
-    const-string p5, "DeviceTracker"
-
-    .line 209
-    .line 210
-    invoke-static {p5, p4}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
-
-    .line 211
-    .line 212
-    .line 213
-    invoke-virtual {p0}, Ld9/k;->c()Ljava/lang/String;
-
-    .line 214
-    .line 215
-    .line 216
-    move-result-object p4
-
-    .line 217
-    new-instance p6, Ljava/lang/StringBuilder;
-
-    .line 218
-    .line 219
-    const-string p7, "=== DEVICE HASH: "
-
-    .line 220
-    .line 221
-    invoke-direct {p6, p7}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
-
-    .line 222
-    .line 223
-    .line 224
-    invoke-virtual {p6, p4}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    .line 225
-    .line 226
-    .line 227
-    invoke-virtual {p6, p3}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
-
-    .line 228
-    .line 229
-    .line 230
-    invoke-virtual {p6}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
-
-    .line 231
-    .line 232
-    .line 233
-    move-result-object p3
-
-    .line 234
-    invoke-static {p5, p3}, Landroid/util/Log;->d(Ljava/lang/String;Ljava/lang/String;)I
-
-    .line 235
-    .line 236
-    .line 237
     new-instance p3, Lcom/google/firebase/remoteconfig/FirebaseRemoteConfigSettings$Builder;
 
     .line 238
@@ -612,49 +510,8 @@
     .line 300
     .line 301
     .line 302
-    invoke-static {}, Lcom/google/firebase/database/FirebaseDatabase;->getInstance()Lcom/google/firebase/database/FirebaseDatabase;
+    # Legacy server-clock trial listener removed.
 
-    .line 303
-    .line 304
-    .line 305
-    move-result-object p1
-
-    .line 306
-    const-string p3, ".info/serverTimeOffset"
-
-    .line 307
-    .line 308
-    invoke-virtual {p1, p3}, Lcom/google/firebase/database/FirebaseDatabase;->getReference(Ljava/lang/String;)Lcom/google/firebase/database/DatabaseReference;
-
-    .line 309
-    .line 310
-    .line 311
-    move-result-object p1
-
-    .line 312
-    invoke-static {p1, p2}, Lkotlin/jvm/internal/q;->e(Ljava/lang/Object;Ljava/lang/String;)V
-
-    .line 313
-    .line 314
-    .line 315
-    new-instance p2, La7/o;
-
-    .line 316
-    .line 317
-    const/16 p3, 0x9
-
-    .line 318
-    .line 319
-    invoke-direct {p2, p0, p3}, La7/o;-><init>(Ljava/lang/Object;I)V
-
-    .line 320
-    .line 321
-    .line 322
-    invoke-virtual {p1, p2}, Lcom/google/firebase/database/Query;->addValueEventListener(Lcom/google/firebase/database/ValueEventListener;)Lcom/google/firebase/database/ValueEventListener;
-
-    .line 323
-    .line 324
-    .line 325
     invoke-virtual {p0}, Ld9/k;->d()V
 
     .line 326
