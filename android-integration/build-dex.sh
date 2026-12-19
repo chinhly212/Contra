@@ -12,4 +12,4 @@ javac -source 8 -target 8 -classpath "$ANDROID_JAR" \
   --output "$RUNNER_TEMP/pro-dex" \
   $(find "$RUNNER_TEMP/pro-classes" -name "*.class" -print)
 test -s "$RUNNER_TEMP/pro-dex/classes.dex"
-mv "$RUNNER_TEMP/pro-dex/classes.dex" "$RUNNER_TEMP/classes2.dex"
+mv "$RUNNER_TEMP/pro-dex/classes.dex" "$RUNNER_TEMP/classes3.dex"
