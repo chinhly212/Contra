@@ -8,7 +8,9 @@ on:
       - phase2-remove-startup-access-page
     paths:
       - "recovered/**"
-      - "android-integration/**"
+      - "android-integration/build-dex.sh"
+      - "android-integration/insert-dex.sh"
+      - "android-integration/src/**"
       - ".github/workflows/rebuild-smali-apk.yml"
 
 permissions:
