@@ -274,7 +274,7 @@ jobs:
           jar cf "$RUNNER_TEMP/kotlin-stubs.jar" -C "$RUNNER_TEMP/kotlin-stubs" .
           "$KOTLIN/bin/kotlinc" \
             -no-stdlib -no-reflect \
-            -classpath "$RUNNER_TEMP/kotlin-stubs.jar:$KOTLIN/lib/kotlin-stdlib.jar" \
+            -classpath "$RUNNER_TEMP/kotlin-stubs.jar:$KOTLIN/lib/kotlin-stdlib.jar:$SDK/platforms/android-35/android.jar" \
             -Xno-param-assertions -Xno-call-assertions \
             -jvm-target 1.8 \
             -d "$RUNNER_TEMP/kotlin-classes" \
