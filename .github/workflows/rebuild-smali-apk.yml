@@ -227,6 +227,22 @@ jobs:
           result_model = (root / "xa/n.smali").read_text(encoding="utf-8")
           if "SearchResult(memberCode=" in result_model:
               raise SystemExit("Legacy member-code result label remains")
+          secure_store = (root / "fa/w2.smali").read_text(encoding="utf-8")
+          for signature in (
+              ".method public static a(J)Ljava/lang/String;",
+              ".method public final b()Ljava/lang/String;",
+              ".method public final d(Ljava/lang/String;)V",
+              ".method public final e(J)V",
+          ):
+              start = secure_store.index(signature)
+              end = secure_store.index(".end method", start)
+              if "invoke-" in secure_store[start:end]:
+                  raise SystemExit("Legacy SecureLicenseStore identifier/trial persistence remains active")
+          firebase_listener = (root / "com/google/android/gms/internal/measurement/t4.smali").read_text(encoding="utf-8")
+          listener_start = firebase_listener.index(".method public onDataChange(Lcom/google/firebase/database/DataSnapshot;)V")
+          listener_end = firebase_listener.index(".end method", listener_start)
+          if "invoke-" in firebase_listener[listener_start:listener_end]:
+              raise SystemExit("Legacy Firebase trial/license callback remains active")
           print("Verified: 7-day trial, app lock, generated device/member IDs and legacy member-code license lookup are inert.")
           PY
 
