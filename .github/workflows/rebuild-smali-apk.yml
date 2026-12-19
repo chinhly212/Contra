@@ -427,12 +427,14 @@ jobs:
         env:
           ANDROID_I_WANT_MY_TCG: yes
         with:
-          api-level: 35
-          target: google_apis
+          api-level: 30
+          target: default
           arch: x86_64
-          profile: pixel_6
-          emulator-options: -no-window -no-audio -no-boot-anim -camera-back none
+          profile: pixel_2
+          cores: 4
+          emulator-options: -no-window -no-audio -no-boot-anim -camera-back none -gpu swiftshader_indirect
           disable-animations: true
+          emulator-boot-timeout: 900
           script: |
             set -euo pipefail
             mkdir -p "$RUNNER_TEMP/contra-smoke"
