@@ -283,9 +283,20 @@ jobs:
             --output "$RUNNER_TEMP/kotlin-dex" \
             "$RUNNER_TEMP/kotlin-classes/com/tieuhongtuyen/vtranslate/core/tts/vieneu/VieNeuNormalizer.class"
           test -s "$RUNNER_TEMP/kotlin-dex/classes.dex"
-          curl -fL --retry 4 https://maven-central.storage-download.googleapis.com/maven2/org/smali/baksmali/2.5.2/baksmali-2.5.2.jar -o "$RUNNER_TEMP/baksmali.jar"
-          test -s "$RUNNER_TEMP/baksmali.jar"
-          java -cp "$RUNNER_TEMP/baksmali.jar" org.jf.baksmali.Main disassemble "$RUNNER_TEMP/kotlin-dex/classes.dex" -o "$RUNNER_TEMP/kotlin-smali"
+          sudo apt-get update
+          sudo apt-get install -y maven
+          cat > "$RUNNER_TEMP/baksmali-pom.xml" <<'POM'
+          <project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+            <modelVersion>4.0.0</modelVersion>
+            <groupId>local.ci</groupId><artifactId>baksmali-runner</artifactId><version>1.0</version>
+            <dependencies><dependency><groupId>org.smali</groupId><artifactId>baksmali</artifactId><version>2.5.2</version></dependency></dependencies>
+          </project>
+          POM
+          mkdir -p "$RUNNER_TEMP/baksmali-libs"
+          mvn -f "$RUNNER_TEMP/baksmali-pom.xml" -q dependency:copy-dependencies -DoutputDirectory="$RUNNER_TEMP/baksmali-libs"
+          BAKSMALI_CP="$(find "$RUNNER_TEMP/baksmali-libs" -name '*.jar' -print | paste -sd:)"
+          test -n "$BAKSMALI_CP"
+          java -cp "$BAKSMALI_CP" org.jf.baksmali.Main disassemble "$RUNNER_TEMP/kotlin-dex/classes.dex" -o "$RUNNER_TEMP/kotlin-smali"
           GENERATED="$RUNNER_TEMP/kotlin-smali/com/tieuhongtuyen/vtranslate/core/tts/vieneu/VieNeuNormalizer.smali"
           TARGET="recovered/vTranslate/resources/smali/com/tieuhongtuyen/vtranslate/core/tts/vieneu/VieNeuNormalizer.smali"
           test -s "$GENERATED"
