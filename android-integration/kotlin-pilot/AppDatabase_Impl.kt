@@ -41,16 +41,16 @@ class AppDatabase_Impl : AppDatabase() {
         return r4.g(context, "vTranslate_db", builder)
     }
 
-    override fun d(autoMigrationSpecs: Map<*, *>): List<*> {
+    override fun d(autoMigrationSpecs: MutableMap<Any?, Any?>): MutableList<Any?> {
         return ArrayList<Any?>()
     }
 
-    override fun f(): Set<*> {
+    override fun f(): MutableSet<Any?> {
         return HashSet<Any?>()
     }
 
-    override fun g(): Map<*, *> {
-        val result = HashMap<Class<*>, List<*>>()
+    override fun g(): MutableMap<Any?, Any?> {
+        val result = HashMap<Any?, Any?>()
         val empty = Collections.EMPTY_LIST
         result[y9.c::class.java] = empty
         result[y9.e::class.java] = empty
