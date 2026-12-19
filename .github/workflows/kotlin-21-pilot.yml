@@ -68,11 +68,12 @@ jobs:
             "$RUNNER_TEMP/classes/com/tieuhongtuyen/vtranslate/core/tts/vieneu/VieNeuNormalizer.class"
           test -s "$RUNNER_TEMP/dex/classes.dex"
           "$BT/dexdump" -d "$RUNNER_TEMP/dex/classes.dex" > "$RUNNER_TEMP/dexdump.txt"
-          grep -F 'normalize(Ljava/lang/String;)Ljava/lang/String;' "$RUNNER_TEMP/dexdump.txt"
+          grep -F "'normalize'" "$RUNNER_TEMP/dexdump.txt"
+          grep -F "'(Ljava/lang/String;)Ljava/lang/String;'" "$RUNNER_TEMP/dexdump.txt"
           grep -F 'INSTANCE' "$RUNNER_TEMP/dexdump.txt"
           grep -F '$stable' "$RUNNER_TEMP/dexdump.txt"
-          grep -F 'kotlin/jvm/internal/q.f:(Ljava/lang/Object;Ljava/lang/String;)V' "$RUNNER_TEMP/dexdump.txt"
-          grep -F 'r9/o.d:(Ljava/lang/String;Lr9/l;)Ljava/lang/String;' "$RUNNER_TEMP/dexdump.txt"
+          grep -F 'kotlin/jvm/internal/q;.f:(Ljava/lang/Object;Ljava/lang/String;)V' "$RUNNER_TEMP/dexdump.txt"
+          grep -F 'r9/o;.d:(Ljava/lang/String;Lr9/l;)Ljava/lang/String;' "$RUNNER_TEMP/dexdump.txt"
           if grep -E 'Intrinsics|checkNotNullExpressionValue|checkNotNullParameter' "$RUNNER_TEMP/dexdump.txt"; then
             echo "Unexpected un-obfuscated Kotlin Intrinsics reference"
             exit 1
