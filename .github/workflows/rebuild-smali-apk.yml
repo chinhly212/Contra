@@ -298,3 +298,5 @@ jobs:
             ${{ runner.temp }}/test-cert-sha256-hex.txt
           if-no-files-found: error
           retention-days: 7
+
+# CI validation updated for the retired legacy identifier provider.
