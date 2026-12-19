@@ -283,7 +283,7 @@ jobs:
             --output "$RUNNER_TEMP/kotlin-dex" \
             "$RUNNER_TEMP/kotlin-classes/com/tieuhongtuyen/vtranslate/core/tts/vieneu/VieNeuNormalizer.class"
           test -s "$RUNNER_TEMP/kotlin-dex/classes.dex"
-          curl -fL --retry 4 https://repo.maven.apache.org/maven2/org/smali/baksmali/2.5.2/baksmali-2.5.2.jar -o "$RUNNER_TEMP/baksmali.jar"
+          curl -fL --retry 4 https://maven-central.storage-download.googleapis.com/maven2/org/smali/baksmali/2.5.2/baksmali-2.5.2.jar -o "$RUNNER_TEMP/baksmali.jar"
           test -s "$RUNNER_TEMP/baksmali.jar"
           java -jar "$RUNNER_TEMP/baksmali.jar" disassemble "$RUNNER_TEMP/kotlin-dex/classes.dex" -o "$RUNNER_TEMP/kotlin-smali"
           GENERATED="$RUNNER_TEMP/kotlin-smali/com/tieuhongtuyen/vtranslate/core/tts/vieneu/VieNeuNormalizer.smali"
