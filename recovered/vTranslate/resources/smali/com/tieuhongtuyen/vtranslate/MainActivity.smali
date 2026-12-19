@@ -782,6 +782,8 @@
     .line 98
     .line 99
     move-result v1
+    # Recovered build is re-signed; do not block launch on the original APK certificate.
+    const/4 v1, 0x1
     :try_end_0
     .catch Ljava/lang/Exception; {:try_start_0 .. :try_end_0} :catch_0
 
