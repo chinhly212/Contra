@@ -27,7 +27,7 @@
     move-result-object v2
 
     .line 10
-    const-string v3, "memberCode"
+    const-string v3, "query"
 
     .line 11
     .line 12
