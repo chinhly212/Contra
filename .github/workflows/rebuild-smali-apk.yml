@@ -11,6 +11,7 @@ on:
       - "android-integration/build-dex.sh"
       - "android-integration/insert-dex.sh"
       - "android-integration/src/**"
+      - "android-integration/kotlin-pilot/**"
       - ".github/workflows/rebuild-smali-apk.yml"
 
 permissions:
@@ -256,6 +257,63 @@ jobs:
             bash -n "$script"
           done
           python3 -m py_compile recovery/tools/dex_class_map.py
+
+      - name: Compile Kotlin pilot and replace matching Smali class
+        shell: bash
+        run: |
+          set -euo pipefail
+          SDK="$ANDROID_HOME"
+          BT="$SDK/build-tools/35.0.0"
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+          curl -fL --retry 4 https://github.com/JetBrains/kotlin/releases/download/v2.1.0/kotlin-compiler-2.1.0.zip -o "$RUNNER_TEMP/kotlin.zip"
+          mkdir -p "$RUNNER_TEMP/kotlin" "$RUNNER_TEMP/kotlin-stubs" "$RUNNER_TEMP/kotlin-classes" "$RUNNER_TEMP/kotlin-dex" "$RUNNER_TEMP/kotlin-smali"
+          unzip -q "$RUNNER_TEMP/kotlin.zip" -d "$RUNNER_TEMP/kotlin"
+          KOTLIN="$RUNNER_TEMP/kotlin/kotlinc"
+          test -x "$KOTLIN/bin/kotlinc"
+          javac -source 8 -target 8 -d "$RUNNER_TEMP/kotlin-stubs" $(find android-integration/kotlin-pilot/stubs -name '*.java')
+          jar cf "$RUNNER_TEMP/kotlin-stubs.jar" -C "$RUNNER_TEMP/kotlin-stubs" .
+          "$KOTLIN/bin/kotlinc" \
+            -no-stdlib -no-reflect \
+            -classpath "$RUNNER_TEMP/kotlin-stubs.jar:$KOTLIN/lib/kotlin-stdlib.jar" \
+            -Xno-param-assertions -Xno-call-assertions \
+            -jvm-target 1.8 \
+            -d "$RUNNER_TEMP/kotlin-classes" \
+            android-integration/kotlin-pilot/VieNeuNormalizer.kt
+          "$BT/d8" --min-api 26 --lib "$SDK/platforms/android-35/android.jar" \
+            --output "$RUNNER_TEMP/kotlin-dex" \
+            "$RUNNER_TEMP/kotlin-classes/com/tieuhongtuyen/vtranslate/core/tts/vieneu/VieNeuNormalizer.class"
+          test -s "$RUNNER_TEMP/kotlin-dex/classes.dex"
+          curl -fL --retry 4 https://repo1.maven.org/maven2/org/smali/baksmali/3.0.9/baksmali-3.0.9.jar -o "$RUNNER_TEMP/baksmali.jar"
+          test -s "$RUNNER_TEMP/baksmali.jar"
+          java -jar "$RUNNER_TEMP/baksmali.jar" disassemble "$RUNNER_TEMP/kotlin-dex/classes.dex" -o "$RUNNER_TEMP/kotlin-smali"
+          GENERATED="$RUNNER_TEMP/kotlin-smali/com/tieuhongtuyen/vtranslate/core/tts/vieneu/VieNeuNormalizer.smali"
+          TARGET="recovered/vTranslate/resources/smali/com/tieuhongtuyen/vtranslate/core/tts/vieneu/VieNeuNormalizer.smali"
+          test -s "$GENERATED"
+          python3 - "$GENERATED" "$TARGET" <<'PY'
+          from pathlib import Path
+          import sys
+          generated, target = map(Path, sys.argv[1:])
+          source = generated.read_text(encoding="utf-8")
+          methods = [line for line in source.splitlines() if line.startswith(".method ")]
+          expected = {
+              ".method static constructor <clinit>()V",
+              ".method private constructor <init>()V",
+              ".method public final normalize(Ljava/lang/String;)Ljava/lang/String;",
+          }
+          if set(methods) != expected or len(methods) != 3:
+              raise SystemExit(f"Unexpected Kotlin method set: {methods}")
+          for token in (
+              "Lkotlin/jvm/internal/q;->f(Ljava/lang/Object;Ljava/lang/String;)V",
+              "Lr9/o;->d(Ljava/lang/String;Lr9/l;)Ljava/lang/String;",
+              ".field public static final INSTANCE:",
+              ".field public static final $stable:I",
+          ):
+              if token not in source:
+                  raise SystemExit(f"Generated Kotlin Smali is missing: {token}")
+          target.write_text(source, encoding="utf-8")
+          print("Replaced only VieNeuNormalizer with Kotlin-generated Smali; 3 methods and required signatures verified.")
+          PY
+          grep -F "Lcom/tieuhongtuyen/vtranslate/core/tts/vieneu/VieNeuNormalizer;" "$TARGET"
 
       - name: Rebuild APK from decoded Smali and resources
         shell: bash
