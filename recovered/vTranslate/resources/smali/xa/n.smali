@@ -200,7 +200,7 @@
 
     .line 2
     .line 3
-    const-string v1, "SearchResult(memberCode="
+    const-string v1, "SearchResult(query="
 
     .line 4
     .line 5
