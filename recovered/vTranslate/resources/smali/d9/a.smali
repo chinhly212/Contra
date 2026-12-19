@@ -18,9 +18,7 @@
     return-void
 .end method
 
-# Legacy trial/member/device identifier generation retired.
-# Keep lazy providers binary-compatible, but never read Android ID,
-# MediaDrm deviceUniqueId, hardware fingerprint, or hash values.
+# Retired legacy identifier provider. Keep lazy providers binary-compatible.
 .method public final invoke()Ljava/lang/Object;
     .locals 1
     const-string v0, ""
