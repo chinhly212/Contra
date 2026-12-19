@@ -283,8 +283,9 @@ jobs:
             --output "$RUNNER_TEMP/kotlin-dex" \
             "$RUNNER_TEMP/kotlin-classes/com/tieuhongtuyen/vtranslate/core/tts/vieneu/VieNeuNormalizer.class"
           test -s "$RUNNER_TEMP/kotlin-dex/classes.dex"
-          # Apktool 3.0.3 bundles the matching smali/baksmali classes.
-          java -cp "$RUNNER_TEMP/apktool.jar" org.jf.baksmali.Main disassemble "$RUNNER_TEMP/kotlin-dex/classes.dex" -o "$RUNNER_TEMP/kotlin-smali"
+          curl -fL --retry 4 https://maven-central.storage-download.googleapis.com/maven2/org/smali/baksmali/2.5.2/baksmali-2.5.2.jar -o "$RUNNER_TEMP/baksmali.jar"
+          test -s "$RUNNER_TEMP/baksmali.jar"
+          java -cp "$RUNNER_TEMP/baksmali.jar" org.jf.baksmali.Main disassemble "$RUNNER_TEMP/kotlin-dex/classes.dex" -o "$RUNNER_TEMP/kotlin-smali"
           GENERATED="$RUNNER_TEMP/kotlin-smali/com/tieuhongtuyen/vtranslate/core/tts/vieneu/VieNeuNormalizer.smali"
           TARGET="recovered/vTranslate/resources/smali/com/tieuhongtuyen/vtranslate/core/tts/vieneu/VieNeuNormalizer.smali"
           test -s "$GENERATED"
