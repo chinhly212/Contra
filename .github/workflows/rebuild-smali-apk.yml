@@ -258,7 +258,7 @@ jobs:
           done
           python3 -m py_compile recovery/tools/dex_class_map.py
 
-      - name: Compile Kotlin pilot and replace matching Smali class
+      - name: Compile Kotlin classes and replace matching Smali classes
         shell: bash
         run: |
           set -euo pipefail
@@ -270,7 +270,7 @@ jobs:
           unzip -q "$RUNNER_TEMP/kotlin.zip" -d "$RUNNER_TEMP/kotlin"
           KOTLIN="$RUNNER_TEMP/kotlin/kotlinc"
           test -x "$KOTLIN/bin/kotlinc"
-          javac -source 8 -target 8 -d "$RUNNER_TEMP/kotlin-stubs" $(find android-integration/kotlin-pilot/stubs -name '*.java')
+          javac -source 8 -target 8 -classpath "$SDK/platforms/android-35/android.jar" -d "$RUNNER_TEMP/kotlin-stubs" $(find android-integration/kotlin-pilot/stubs -name '*.java')
           jar cf "$RUNNER_TEMP/kotlin-stubs.jar" -C "$RUNNER_TEMP/kotlin-stubs" .
           "$KOTLIN/bin/kotlinc" \
             -no-stdlib -no-reflect \
@@ -278,10 +278,12 @@ jobs:
             -Xno-param-assertions -Xno-call-assertions \
             -jvm-target 1.8 \
             -d "$RUNNER_TEMP/kotlin-classes" \
-            android-integration/kotlin-pilot/VieNeuNormalizer.kt
+            android-integration/kotlin-pilot/VieNeuNormalizer.kt \
+            android-integration/kotlin-pilot/AppDatabase_Impl.kt
           "$BT/d8" --min-api 26 --lib "$SDK/platforms/android-35/android.jar" \
             --output "$RUNNER_TEMP/kotlin-dex" \
-            "$RUNNER_TEMP/kotlin-classes/com/tieuhongtuyen/vtranslate/core/tts/vieneu/VieNeuNormalizer.class"
+            "$RUNNER_TEMP/kotlin-classes/com/tieuhongtuyen/vtranslate/core/tts/vieneu/VieNeuNormalizer.class" \
+            "$RUNNER_TEMP/kotlin-classes/com/tieuhongtuyen/vtranslate/data/db/AppDatabase_Impl.class"
           test -s "$RUNNER_TEMP/kotlin-dex/classes.dex"
           sudo apt-get update
           sudo apt-get install -y maven
@@ -297,34 +299,66 @@ jobs:
           BAKSMALI_CP="$(find "$RUNNER_TEMP/baksmali-libs" -name '*.jar' -print | paste -sd:)"
           test -n "$BAKSMALI_CP"
           java -cp "$BAKSMALI_CP" org.jf.baksmali.Main disassemble "$RUNNER_TEMP/kotlin-dex/classes.dex" -o "$RUNNER_TEMP/kotlin-smali"
-          GENERATED="$RUNNER_TEMP/kotlin-smali/com/tieuhongtuyen/vtranslate/core/tts/vieneu/VieNeuNormalizer.smali"
-          TARGET="recovered/vTranslate/resources/smali/com/tieuhongtuyen/vtranslate/core/tts/vieneu/VieNeuNormalizer.smali"
-          test -s "$GENERATED"
-          python3 - "$GENERATED" "$TARGET" <<'PY'
+          GENERATED_VIE="$RUNNER_TEMP/kotlin-smali/com/tieuhongtuyen/vtranslate/core/tts/vieneu/VieNeuNormalizer.smali"
+          TARGET_VIE="recovered/vTranslate/resources/smali/com/tieuhongtuyen/vtranslate/core/tts/vieneu/VieNeuNormalizer.smali"
+          GENERATED_DB="$RUNNER_TEMP/kotlin-smali/com/tieuhongtuyen/vtranslate/data/db/AppDatabase_Impl.smali"
+          TARGET_DB="recovered/vTranslate/resources/smali/com/tieuhongtuyen/vtranslate/data/db/AppDatabase_Impl.smali"
+          test -s "$GENERATED_VIE"
+          test -s "$GENERATED_DB"
+          python3 - "$GENERATED_VIE" "$TARGET_VIE" "$GENERATED_DB" "$TARGET_DB" <<'PY'
           from pathlib import Path
           import sys
-          generated, target = map(Path, sys.argv[1:])
-          source = generated.read_text(encoding="utf-8")
-          methods = [line for line in source.splitlines() if line.startswith(".method ")]
-          expected = {
+
+          generated_vie, target_vie, generated_db, target_db = map(Path, sys.argv[1:])
+          vie = generated_vie.read_text(encoding="utf-8")
+          vie_methods = [line for line in vie.splitlines() if line.startswith(".method ")]
+          expected_vie = {
               ".method static constructor <clinit>()V",
               ".method private constructor <init>()V",
               ".method public final normalize(Ljava/lang/String;)Ljava/lang/String;",
           }
-          if set(methods) != expected or len(methods) != 3:
-              raise SystemExit(f"Unexpected Kotlin method set: {methods}")
+          if set(vie_methods) != expected_vie or len(vie_methods) != 3:
+              raise SystemExit(f"Unexpected VieNeuNormalizer Kotlin methods: {vie_methods}")
           for token in (
               "Lkotlin/jvm/internal/q;->f(Ljava/lang/Object;Ljava/lang/String;)V",
               "Lr9/o;->d(Ljava/lang/String;Lr9/l;)Ljava/lang/String;",
               ".field public static final INSTANCE:",
               ".field public static final $stable:I",
           ):
-              if token not in source:
-                  raise SystemExit(f"Generated Kotlin Smali is missing: {token}")
-          target.write_text(source, encoding="utf-8")
-          print("Replaced only VieNeuNormalizer with Kotlin-generated Smali; 3 methods and required signatures verified.")
+              if token not in vie:
+                  raise SystemExit(f"VieNeuNormalizer is missing: {token}")
+
+          db = generated_db.read_text(encoding="utf-8")
+          db_methods = [line for line in db.splitlines() if line.startswith(".method ")]
+          expected_db = {
+              ".method public constructor <init>()V",
+              ".method public final b()Ln4/h;",
+              ".method public final c(Lhf/p0;)Lq4/a;",
+              ".method public final d(Ljava/util/Map;)Ljava/util/List;",
+              ".method public final f()Ljava/util/Set;",
+              ".method public final g()Ljava/util/Map;",
+              ".method public final j()Ly9/c;",
+              ".method public final k()Ly9/e;",
+          }
+          if set(db_methods) != expected_db or len(db_methods) != 8:
+              raise SystemExit(f"Unexpected AppDatabase_Impl Kotlin methods: {db_methods}")
+          for token in (
+              ".field public volatile l:Ly9/c;",
+              ".field public volatile m:Ly9/e;",
+              "Ln4/h;-><init>(Lcom/tieuhongtuyen/vtranslate/data/db/AppDatabase_Impl;Ljava/util/HashMap;Ljava/util/HashMap;[Ljava/lang/String;)V",
+              "Lr4/g;-><init>(Landroid/content/Context;Ljava/lang/String;Lb0/z0;)V",
+              "Ly9/c;-><init>(Lcom/tieuhongtuyen/vtranslate/data/db/AppDatabase_Impl;)V",
+              "Ly9/e;-><init>(Lcom/tieuhongtuyen/vtranslate/data/db/AppDatabase_Impl;)V",
+          ):
+              if token not in db:
+                  raise SystemExit(f"AppDatabase_Impl is missing required runtime signature: {token}")
+          target_vie.write_text(vie, encoding="utf-8")
+          target_db.write_text(db, encoding="utf-8")
+          print("Verified and replaced VieNeuNormalizer and AppDatabase_Impl with Kotlin-generated Smali.")
+          print("AppDatabase_Impl retains its exact 7 runtime override signatures and 2 volatile fields.")
           PY
-          grep -F "Lcom/tieuhongtuyen/vtranslate/core/tts/vieneu/VieNeuNormalizer;" "$TARGET"
+          grep -F "Lcom/tieuhongtuyen/vtranslate/core/tts/vieneu/VieNeuNormalizer;" "$TARGET_VIE"
+          grep -F "Lcom/tieuhongtuyen/vtranslate/data/db/AppDatabase_Impl;" "$TARGET_DB"
 
       - name: Rebuild APK from decoded Smali and resources
         shell: bash
