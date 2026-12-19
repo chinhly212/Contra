@@ -200,14 +200,20 @@ jobs:
               body = manager[start:end]
               if "invoke-" in body or "Trial" in body or "license" in body.lower():
                   raise SystemExit("Legacy trial/license callback is not inert")
-          tracker_start = manager.index(".method public final d()V")
-          tracker_end = manager.index(".end method", tracker_start)
-          tracker = manager[tracker_start:tracker_end]
-          if "getNodeActiveDevices" not in tracker or "updateChildren" not in tracker:
-              raise SystemExit("Firebase active-device reporting was not preserved")
-          if "addValueEventListener" in tracker:
-              raise SystemExit("Legacy license-by-member-code listener remains in device tracker")
-          print("Verified: activation UI/callers, VT member codes, trial expiry and legacy license checks removed; device telemetry retained.")
+          id_helper = (root / "d9/a.smali").read_text(encoding="utf-8")
+          if any(token in id_helper for token in ("MediaDrm", "deviceUniqueId", "android_id", "Build;->MANUFACTURER", "Build;->FINGERPRINT", "MessageDigest")):
+              raise SystemExit("Legacy generated device/member identifier logic remains")
+          id_method_start = manager.index(".method public final c()Ljava/lang/String;")
+          id_method_end = manager.index(".end method", id_method_start)
+          id_method = manager[id_method_start:id_method_end]
+          if 'const-string v0, ""' not in id_method or "invoke-" in id_method:
+              raise SystemExit("LicenseManager still returns or computes a device/member identifier")
+          manager_start = manager.index(".method public final d()V")
+          manager_end = manager.index(".end method", manager_start)
+          manager_method = manager[manager_start:manager_end]
+          if "invoke-" in manager_method:
+              raise SystemExit("Legacy trial, license, remote-config, or device reporting routine is still active")
+          print("Verified: 7-day trial, app lock, license-node creation, generated device/member IDs and old license reporting are inert.")
           PY
 
       - name: Check recovery script syntax
