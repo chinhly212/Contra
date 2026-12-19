@@ -218,7 +218,16 @@ jobs:
           fingerprint = (root / "d9/b.smali").read_text(encoding="utf-8")
           if "MessageDigest" in fingerprint or "MediaDrm" in fingerprint or "deviceUniqueId" in fingerprint:
               raise SystemExit("Legacy device fingerprint/hash implementation remains")
-          print("Verified: 7-day trial, app lock, license-node creation, generated device/member IDs and old license reporting are inert.")
+          search_vm = (root / "xa/m.smali").read_text(encoding="utf-8")
+          lookup_start = search_vm.index(".method public final g(Ljava/lang/String;)V")
+          lookup_end = search_vm.index(".end method", lookup_start)
+          lookup_method = search_vm[lookup_start:lookup_end]
+          if "invoke-" in lookup_method or "licenses" in lookup_method or "memberCode" in lookup_method:
+              raise SystemExit("Legacy Firebase licenses/member-code lookup remains active")
+          result_model = (root / "xa/n.smali").read_text(encoding="utf-8")
+          if "SearchResult(memberCode=" in result_model:
+              raise SystemExit("Legacy member-code result label remains")
+          print("Verified: 7-day trial, app lock, generated device/member IDs and legacy member-code license lookup are inert.")
           PY
 
       - name: Check recovery script syntax
