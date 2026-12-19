@@ -917,7 +917,7 @@
 
 .method public final g(Ljava/lang/String;)V
     .locals 0
-    # Retired legacy member-code lookup; do not query Firebase licenses by generated IDs.
+    # Retired legacy member-code lookup.
     return-void
 .end method
 
